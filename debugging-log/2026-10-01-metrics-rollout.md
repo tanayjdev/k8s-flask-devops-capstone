@@ -52,3 +52,9 @@ The request watch ran continuously across both trials. The original combined log
 - Metrics Server: 1/1 ready.
 - Metrics API: Available=True.
 - kubectl top nodes and kubectl top pods -A: actual values returned.
+
+## Metrics Server resource configuration
+
+- Resource requests inspected: CPU 100m, memory 200Mi.
+- Resource limits: none configured in the inspected Deployment.
+- These values are the observed configuration, not a recommendation for every environment.
