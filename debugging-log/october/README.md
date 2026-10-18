@@ -1,0 +1,134 @@
+# October 2026 debugging log
+
+## 5 Oct 2026 — Helm template failure experiments
+
+### Variant A — missing top-level key
+The template temporarily referenced .Values.imagee.repository.
+Observed lint output and exit code:
+```text
+==> Linting helm/flask-devops-app
+[INFO] Chart.yaml: icon is recommended
+[ERROR] templates/: flask-devops-app/templates/deployment.yaml:19:28
+  executing "flask-devops-app/templates/deployment.yaml" at <.Values.imagee.repository>:
+    nil pointer evaluating interface {}.repository
+
+Error: 1 chart(s) linted, 1 chart(s) failed
+```
+Observed render output and exit code:
+```text
+Error: flask-devops-app/templates/deployment.yaml:19:28
+  executing "flask-devops-app/templates/deployment.yaml" at <.Values.imagee.repository>:
+    nil pointer evaluating interface {}.repository
+
+Use --debug flag to render out invalid YAML
+```
+
+### Variant B — missing leaf key
+The template temporarily referenced .Values.image.tagg.
+Observed lint output and exit code:
+```text
+==> Linting helm/flask-devops-app
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+```
+Observed rendered output or error:
+```text
+---
+# Source: flask-devops-app/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flask-app-config
+data:
+  APP_MODE: "kubernetes-demo"
+  DB_HOST: "postgres-svc"
+  DB_NAME: "flaskapp"
+  DB_PORT: "5432"
+
+---
+# Source: flask-devops-app/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-app-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: flask-app
+  ports:
+    - port: 80
+      targetPort: 5000
+
+---
+# Source: flask-devops-app/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: flask-app
+  template:
+    metadata:
+      labels:
+        app: flask-app
+    spec:
+      serviceAccountName: flask-app-sa
+      automountServiceAccountToken: false
+      containers:
+        - name: flask
+          image: "tanayjain29/flask-devops-app:"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: flask-app-config
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: flask-app-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: flask-app-secret
+                  key: DB_PASSWORD
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              cpu: "150m"
+              memory: "128Mi"
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 3
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            periodSeconds: 10
+            failureThreshold: 3
+```
+
+### Restoration and final validation
+The original Deployment template was restored from the saved good copy.
+See docs/helm/rendered/prod-day1.yaml for the final rendered manifests.
+
+### Live diff
+See the actual diff captured during the October 5 session.
+Every meaningful hunk must be reviewed; differences are not automatically harmless.

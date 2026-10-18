@@ -1,0 +1,31 @@
+appName: flask-app
+replicaCount: 3
+
+image:
+  repository: tanayjain29/flask-devops-app
+  tag: "sha-a8f36ea"
+  pullPolicy: IfNotPresent
+
+serviceAccountName: flask-app-sa
+existingSecret: flask-app-secret
+automountServiceAccountToken: false
+containerPort: 5000
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 5000
+
+config:
+  appMode: "kubernetes-demo"
+  dbHost: "postgres-svc"
+  dbName: "flaskapp"
+  dbPort: "5432"
+
+resources:
+  requests:
+    cpu: "50m"
+    memory: "64Mi"
+  limits:
+    cpu: "150m"
+    memory: "128Mi"
