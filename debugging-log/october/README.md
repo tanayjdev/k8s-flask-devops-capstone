@@ -149,3 +149,9 @@ Every meaningful hunk must be reviewed; differences are not automatically harmle
 - Persistent volumes perfectly retained their exact identities and data.
 - External application and database Secrets intentionally excluded from Helm management.
 - HTTP `/health` endpoints and database connections confirmed healthy post-migration.
+
+## 9 Oct 2026 — Helm upgrade, deliberate failure and rollback
+- Chart version updated to 0.2.0 and normal upgrade verified.
+- Deliberate service break (`targetPort=9999`) performed and diagnosed (Service routing failed while direct Pod-IP health check succeeded).
+- Successful rollback to revision 5 (`GOOD_REV`) verified.
+- PVC identity and database integrity (`visits` table count) fully preserved post-rollback.

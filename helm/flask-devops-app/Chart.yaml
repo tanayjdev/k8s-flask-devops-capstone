@@ -2,5 +2,5 @@ apiVersion: v2
 name: flask-devops-app
 description: Flask application layer of the Kubernetes Flask DevOps capstone
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "sha-a8f36ea"
