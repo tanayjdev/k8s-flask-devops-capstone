@@ -1,0 +1,107 @@
+---
+# Source: flask-devops-app/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: flask-app-config
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-devops-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.1.0
+data:
+  APP_MODE: "kubernetes-demo"
+  DB_HOST: "postgres-svc"
+  DB_NAME: "flaskapp"
+  DB_PORT: "5432"
+
+---
+# Source: flask-devops-app/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: flask-app-svc
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-devops-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.1.0
+spec:
+  type: ClusterIP
+  selector:
+    app: flask-app
+  ports:
+    - port: 80
+      targetPort: 5000
+
+---
+# Source: flask-devops-app/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: flask-app
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-devops-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.1.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: flask-app
+  template:
+    metadata:
+      labels:
+        app: flask-app
+    spec:
+      serviceAccountName: flask-app-sa
+      automountServiceAccountToken: false
+      containers:
+        - name: flask
+          image: "tanayjain29/flask-devops-app:sha-a8f36ea"
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: flask-app-config
+          env:
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: flask-app-secret
+                  key: DB_USER
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: flask-app-secret
+                  key: DB_PASSWORD
+          resources:
+            limits:
+              cpu: 75m
+              memory: 64Mi
+            requests:
+              cpu: 25m
+              memory: 32Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 3
+            failureThreshold: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 5000
+            periodSeconds: 10
+            failureThreshold: 3

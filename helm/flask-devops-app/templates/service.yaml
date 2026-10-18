@@ -1,11 +1,13 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.appName }}-svc
+  name: {{ include "flask-devops-app.name" . }}-svc
+  labels:
+    {{- include "flask-devops-app.labels" . | nindent 4 }}
 spec:
   type: {{ .Values.service.type }}
   selector:
-    app: {{ .Values.appName }}
+    {{- include "flask-devops-app.selectorLabels" . | nindent 4 }}
   ports:
     - port: {{ .Values.service.port }}
       targetPort: {{ .Values.service.targetPort }}

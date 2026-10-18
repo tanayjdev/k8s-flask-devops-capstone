@@ -132,3 +132,12 @@ See docs/helm/rendered/prod-day1.yaml for the final rendered manifests.
 ### Live diff
 See the actual diff captured during the October 5 session.
 Every meaningful hunk must be reviewed; differences are not automatically harmless.
+
+## 6 Oct 2026 — Helm values, helpers and releases
+- Helper templates (`_helpers.tpl`) integrated across Deployment, Service, and ConfigMap.
+- Environment-specific values (`values-dev.yaml` and `values-prod.yaml`) created and verified.
+- Required image tag check validated (`image.tag=null` fails rendering).
+- Ownership conflict and malformed ConfigMap type error boundaries verified in disposable namespaces.
+- Raw Flask components successfully migrated to Helm releases (`flask-dev` in dev namespace, `flask-prod` in prod namespace).
+- Endpoints, replica counts (Dev: 1, Prod: 3), and database-connected HTTP health probes verified via `helm-client` pods.
+- PostgreSQL, PVCs, Secrets, and ServiceAccounts successfully preserved during migration.

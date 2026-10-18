@@ -1,7 +1,9 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: {{ .Values.appName }}-config
+  name: {{ include "flask-devops-app.name" . }}-config
+  labels:
+    {{- include "flask-devops-app.labels" . | nindent 4 }}
 data:
   APP_MODE: {{ .Values.config.appMode | quote }}
   DB_HOST: {{ .Values.config.dbHost | quote }}
