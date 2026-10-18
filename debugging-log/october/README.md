@@ -141,3 +141,11 @@ Every meaningful hunk must be reviewed; differences are not automatically harmle
 - Raw Flask components successfully migrated to Helm releases (`flask-dev` in dev namespace, `flask-prod` in prod namespace).
 - Endpoints, replica counts (Dev: 1, Prod: 3), and database-connected HTTP health probes verified via `helm-client` pods.
 - PostgreSQL, PVCs, Secrets, and ServiceAccounts successfully preserved during migration.
+
+## 8 Oct 2026 — Safe Helm Adoption and Migration
+- Both environments (Dev & Prod) successfully migrated to full Helm management (7 resources each).
+- PostgreSQL Deployments, Services, PVCs, and ServiceAccounts safely adopted via labels/annotations.
+- Strict pre-upgrade diffs validated to prevent destructive `subPath` or PVC changes.
+- Persistent volumes perfectly retained their exact identities and data.
+- External application and database Secrets intentionally excluded from Helm management.
+- HTTP `/health` endpoints and database connections confirmed healthy post-migration.
