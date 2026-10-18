@@ -1,2 +1,14 @@
-Release {{ .Release.Name }} installed in namespace {{ .Release.Namespace }}.
-Verify Kubernetes rollout status and application health independently.
+Release {{ .Release.Name }} installed in namespace {{ .Release.Namespace }}, revision {{ .Release.Revision }}.
+
+Check workload rollouts:
+  kubectl rollout status deployment/{{ include "flask-devops-app.name" . }} -n {{ .Release.Namespace }}
+  kubectl rollout status deployment/postgres -n {{ .Release.Namespace }}
+
+Check persistent storage:
+  kubectl get pvc postgres-pvc -n {{ .Release.Namespace }}
+
+Check application and database endpoints:
+  kubectl get endpointslices -n {{ .Release.Namespace }} -l kubernetes.io/service-name={{ include "flask-devops-app.name" . }}-svc
+  kubectl get endpointslices -n {{ .Release.Namespace }} -l kubernetes.io/service-name=postgres-svc
+
+A Helm deployed status does not prove application health. Verify the workloads and application responses with kubectl.

@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  labels:
+    {{- include "flask-devops-app.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    {{- toYaml (required "postgres.accessModes must match the live PVC" .Values.postgres.accessModes) | nindent 4 }}
+  resources:
+    requests:
+      storage: {{ required "postgres.storage must match the live PVC request" .Values.postgres.storage | quote }}
+  {{- if ne (required "postgres.volumeMode must be set from the live PVC" .Values.postgres.volumeMode) "" }}
+  volumeMode: {{ .Values.postgres.volumeMode | quote }}
+  {{- end }}
+  {{- if not (hasKey .Values.postgres "storageClassName") }}
+  {{- fail "postgres.storageClassName must be explicitly observed; use __OMIT__ only when the field is absent" }}
+  {{- end }}
+  {{- if ne .Values.postgres.storageClassName "__OMIT__" }}
+  storageClassName: {{ .Values.postgres.storageClassName | quote }}
+  {{- end }}
+  {{- if and (hasKey .Values.postgres "selector") (ne .Values.postgres.selector nil) }}
+  selector:
+    {{- toYaml .Values.postgres.selector | nindent 4 }}
+  {{- end }}

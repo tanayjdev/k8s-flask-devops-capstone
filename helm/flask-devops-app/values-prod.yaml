@@ -1,1 +1,9 @@
 replicaCount: 3
+
+postgres:
+  storage: "500Mi"
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: "standard"
+  volumeMode: "Filesystem"
+  selector: null

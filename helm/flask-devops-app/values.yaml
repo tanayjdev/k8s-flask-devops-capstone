@@ -29,3 +29,24 @@ resources:
   limits:
     cpu: "150m"
     memory: "128Mi"
+
+# PostgreSQL workload configuration.
+postgres:
+  image:
+    repository: postgres
+    tag: "15"
+  dbName: flaskapp
+  dbUser: dbadmin
+  secretName: postgres-secret
+  storage: ""
+  accessModes: []
+  storageClassName: "__OMIT__"
+  volumeMode: ""
+  selector: null
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 300m
+      memory: 512Mi

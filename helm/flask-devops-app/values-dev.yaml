@@ -7,3 +7,11 @@ resources:
   limits:
     cpu: "75m"
     memory: "64Mi"
+
+postgres:
+  storage: "500Mi"
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: "standard"
+  volumeMode: "Filesystem"
+  selector: null
