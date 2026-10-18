@@ -162,3 +162,10 @@ Every meaningful hunk must be reviewed; differences are not automatically harmle
 - Separate self-signed TLS certificates generated and namespace-scoped secrets (`flask-tls-cert`) applied to `dev` and `prod`.
 - HTTPS endpoints verified via port-forwarding with proper hostname resolution and trust validation.
 - Standalone nginx `/demo` path-based routing demo successfully implemented in production.
+
+## 12 Oct 2026 — Ingress and TLS Failure Drills & Recovery
+- **Failure A (Wrong Host):** Patched dev Ingress host with a typo; observed unmatched host behavior; successfully restored original hostname.
+- **Failure B (Wrong Path):** Patched demo Ingress path to `/wrongpath`; observed 404/failure while independent `/health` route remained healthy; restored `/demo`.
+- **Failure C (Wrong Backend Port):** Patched demo Ingress backend port to `9999`; observed bad gateway/connection errors; restored port `80`.
+- **Failure D (Controller Unavailable):** Scaled Traefik deployment to `0` replicas; observed service interruption; restored replicas and verified full recovery.
+- **Failure E (Missing TLS Reference):** Patched production Ingress with a non-existent secret name; observed TLS/handshake fallback behavior; restored valid `flask-tls-cert` reference.
