@@ -15,3 +15,6 @@ postgres:
   storageClassName: "standard"
   volumeMode: "Filesystem"
   selector: null
+
+ingress:
+  host: dev.flask.k8s-capstone.local

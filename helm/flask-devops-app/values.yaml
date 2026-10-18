@@ -50,3 +50,9 @@ postgres:
     limits:
       cpu: 300m
       memory: 512Mi
+
+ingress:
+  enabled: true
+  className: traefik
+  host: flask.k8s-capstone.local
+  tlsSecretName: flask-tls-cert

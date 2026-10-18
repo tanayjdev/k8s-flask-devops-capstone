@@ -32,7 +32,6 @@ spec:
           volumeMounts:
             - name: pgdata
               mountPath: /var/lib/postgresql/data
-              subPath: pgdata
           resources:
             {{- toYaml .Values.postgres.resources | nindent 12 }}
           readinessProbe:

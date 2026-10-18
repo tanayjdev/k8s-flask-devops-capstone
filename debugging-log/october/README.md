@@ -155,3 +155,10 @@ Every meaningful hunk must be reviewed; differences are not automatically harmle
 - Deliberate service break (`targetPort=9999`) performed and diagnosed (Service routing failed while direct Pod-IP health check succeeded).
 - Successful rollback to revision 5 (`GOOD_REV`) verified.
 - PVC identity and database integrity (`visits` table count) fully preserved post-rollback.
+
+## 10 Oct 2026 — Traefik Ingress + TLS Implementation
+- Pinned Traefik controller (v41.6.0) installed in `traefik` namespace with ClusterIP service.
+- Application chart upgraded to `0.3.0` with standard Kubernetes Ingress template.
+- Separate self-signed TLS certificates generated and namespace-scoped secrets (`flask-tls-cert`) applied to `dev` and `prod`.
+- HTTPS endpoints verified via port-forwarding with proper hostname resolution and trust validation.
+- Standalone nginx `/demo` path-based routing demo successfully implemented in production.
