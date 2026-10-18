@@ -1,0 +1,12 @@
+=== DEV_TO_DEV | 2026-10-18T11:57:26+00:00 ===
+EXIT_CODE=0
+{"database":"connected","status":"healthy"}
+
+=== DEV_TO_PROD | 2026-10-18T11:57:26+00:00 ===
+EXIT_CODE=0
+{"database":"connected","status":"healthy"}
+
+=== PROD_TO_DEV | 2026-10-18T11:57:27+00:00 ===
+EXIT_CODE=0
+{"database":"connected","status":"healthy"}
+
