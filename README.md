@@ -199,7 +199,7 @@ The HPA is enabled through Dev Helm values. The Deployment's fixed `spec.replica
 
 ### Verification status
 
-The controlled test recorded on **28 November 2026** verified:
+The controlled HPA validation verified:
 
 - Baseline at 1 replica with CPU below the configured target.
 - Controlled load causing scale-up from 1 to 3 replicas.
