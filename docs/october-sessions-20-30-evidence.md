@@ -1,6 +1,6 @@
 # October 2026 Capstone — Verified Evidence & Closure Record (Sessions 20–30)
 
-- **Recorded at:** 2026-11-28 (covering October 20–30 capstone sessions)
+- **Evidence Scope:** October 20–30 capstone sessions
 - **Repository & Branch:** `/workspaces/kubernetes-october` on `main` (base commit `ecafef1`)
 - **Cluster & Versions:** `kind-october-k8s` (`october-k8s-control-plane` `Ready`), Kubernetes server `v1.34.0`, Helm `v4.3.0+gbec5b06`
 
