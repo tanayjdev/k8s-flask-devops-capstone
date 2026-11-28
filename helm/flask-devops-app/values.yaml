@@ -56,3 +56,9 @@ ingress:
   className: traefik
   host: flask.k8s-capstone.local
   tlsSecretName: flask-tls-cert
+
+hpa:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilization: 70

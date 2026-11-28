@@ -5,7 +5,9 @@ metadata:
   labels:
     {{- include "flask-devops-app.labels" . | nindent 4 }}
 spec:
+  {{- if not .Values.hpa.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "flask-devops-app.selectorLabels" . | nindent 6 }}

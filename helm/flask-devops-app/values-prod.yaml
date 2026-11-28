@@ -7,3 +7,6 @@ postgres:
   storageClassName: "standard"
   volumeMode: "Filesystem"
   selector: null
+
+hpa:
+  enabled: false
