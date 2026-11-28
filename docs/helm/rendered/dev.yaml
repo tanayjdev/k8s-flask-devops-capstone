@@ -1,4 +1,17 @@
 ---
+# Source: flask-devops-app/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flask-app-sa
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.4.0
+
+---
 # Source: flask-devops-app/templates/configmap.yaml
 apiVersion: v1
 kind: ConfigMap
@@ -6,15 +19,56 @@ metadata:
   name: flask-app-config
   labels:
     app: flask-app
-    app.kubernetes.io/name: flask-devops-app
+    app.kubernetes.io/name: flask-app
     app.kubernetes.io/instance: flask-dev
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: flask-devops-app-0.1.0
+    helm.sh/chart: flask-devops-app-0.4.0
 data:
   APP_MODE: "kubernetes-demo"
   DB_HOST: "postgres-svc"
   DB_NAME: "flaskapp"
   DB_PORT: "5432"
+
+---
+# Source: flask-devops-app/templates/pvc.yaml
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.4.0
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: "500Mi"
+  volumeMode: "Filesystem"
+  storageClassName: "standard"
+
+---
+# Source: flask-devops-app/templates/postgres-service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-svc
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.4.0
+spec:
+  type: ClusterIP
+  selector:
+    app: postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
 
 ---
 # Source: flask-devops-app/templates/service.yaml
@@ -24,10 +78,10 @@ metadata:
   name: flask-app-svc
   labels:
     app: flask-app
-    app.kubernetes.io/name: flask-devops-app
+    app.kubernetes.io/name: flask-app
     app.kubernetes.io/instance: flask-dev
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: flask-devops-app-0.1.0
+    helm.sh/chart: flask-devops-app-0.4.0
 spec:
   type: ClusterIP
   selector:
@@ -44,12 +98,11 @@ metadata:
   name: flask-app
   labels:
     app: flask-app
-    app.kubernetes.io/name: flask-devops-app
+    app.kubernetes.io/name: flask-app
     app.kubernetes.io/instance: flask-dev
     app.kubernetes.io/managed-by: Helm
-    helm.sh/chart: flask-devops-app-0.1.0
+    helm.sh/chart: flask-devops-app-0.4.0
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: flask-app
@@ -105,3 +158,118 @@ spec:
               port: 5000
             periodSeconds: 10
             failureThreshold: 3
+
+---
+# Source: flask-devops-app/templates/postgres-deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.4.0
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      containers:
+        - name: postgres
+          image: "postgres:15"
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: "flaskapp"
+            - name: POSTGRES_USER
+              value: "dbadmin"
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+          resources:
+            limits:
+              cpu: 300m
+              memory: 512Mi
+            requests:
+              cpu: 100m
+              memory: 256Mi
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "dbadmin"]
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+
+---
+# Source: flask-devops-app/templates/hpa.yaml
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: flask-app-hpa
+  namespace: dev
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.4.0
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: flask-app
+  minReplicas: 1
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+
+---
+# Source: flask-devops-app/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: flask-app-ingress
+  labels:
+    app: flask-app
+    app.kubernetes.io/name: flask-app
+    app.kubernetes.io/instance: flask-dev
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: flask-devops-app-0.4.0
+spec:
+  ingressClassName: "traefik"
+  tls:
+    - hosts:
+        - "dev.flask.k8s-capstone.local"
+      secretName: "flask-tls-cert"
+  rules:
+    - host: "dev.flask.k8s-capstone.local"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: flask-app-svc
+                port:
+                  number: 80

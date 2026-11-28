@@ -1,0 +1,27 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Credentials and private keys
+*.pem
+*.key
+*credentials*
+*kubeconfig*
+
+# Terraform local state and variables
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+terraform.tfvars.json
+
+# Local temporary files
+tmp/*
+!tmp/.gitkeep
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

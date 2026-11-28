@@ -183,8 +183,31 @@ Every meaningful hunk must be reviewed; differences are not automatically harmle
 - **Chart & Render Validation:** Chart bumped from `0.3.0` to `0.4.0`; added `hpa:` defaults (`enabled: false`) in `values.yaml`, enabled `hpa` (`minReplicas: 1`, `maxReplicas: 3`, `targetCPUUtilization: 70`) in `values-dev.yaml`, disabled `hpa` in `values-prod.yaml`, conditionally omitted `spec.replicas` in `templates/deployment.yaml` when `.Values.hpa.enabled` is true, and added `templates/hpa.yaml` (`autoscaling/v2`). `helm lint` passed; dev rendered 9 resources (1 HPA, `spec.replicas` omitted on `flask-app`); prod rendered 8 resources (0 HPAs, fixed replicas preserved); no Secrets rendered.
 - **Deployment & Isolation:** Upgraded `flask-dev` in `dev` (rev 8 -> 9); created `HorizontalPodAutoscaler/flask-app-hpa` (`autoscaling/v2`) targeting `Deployment/flask-app` (`1` to `3` replicas, `70%` CPU utilization); `postgres-pvc` volume `pvc-cb935e52-f84d-4489-b82c-ad557fe7e442` remained `Bound` and unchanged; `flask-prod` remained at revision `3` with no HPA.
 
-## 15 October — HPA Day 3: Controlled Load, Scale-Up, Scale-Down & Failure Recovery
-- **Baseline & Load Setup:** Context `kind-october-k8s`, namespace `dev`, `HorizontalPodAutoscaler/flask-app-hpa` (`autoscaling/v2`) targeting `Deployment/flask-app` (`minReplicas: 1`, `maxReplicas: 3`, target `70%` CPU utilization over `25m` CPU request / `75m` limit). At `2026-11-28T12:48:53+00:00`, HPA showed `8%/70%` (`2m`) at `1/1` replica. Started bounded `load-gen` (`busybox:1.36`) hitting `http://flask-app-svc.dev.svc.cluster.local/health` at `T+0 = 2026-11-28T12:51:31+00:00` (`12%/70%`, `3m`, `1` replica).
-- **Scale-Up & Load Stop:** At `2026-11-28T12:52:02+00:00`, CPU reached `240%/70%` (`60m` on initial pod), triggering `SuccessfulRescale` to `3` replicas (`ScalingLimited=True: TooManyReplicas`); stabilized at `2026-11-28T12:52:29+00:00` with `3/3` ready pods (`flask-app-6444dc7454-7fh8j`, `fkmv8`, `n7lsz`) and `300%/70%`. Deleted `pod/load-gen` at `2026-11-28T12:52:30+00:00`; at `12:53:02+00:00` CPU dropped to `181%/70%` while replicas remained `3` during stabilization.
-- **Controlled Failure & Recovery Drill:** Patched `scaleTargetRef.name` to `flask-app-typo` at `2026-11-28T13:02:55+00:00` and restored `flask-app` at `2026-11-28T13:03:12+00:00`, verifying recovery and alignment with `flask-dev` Helm manifest (rev `9`). Post-drill state: HPA `flask-app-hpa   Deployment/flask-app   cpu: 8%/70%   1     3     1     18m`, Deployment ready/desired `1     1`, container CPU/mem `flask-app-6444dc7454-7fh8j   flask   3m    22Mi   ;`.
-- **Safety, Isolation & Cleanup:** `flask-prod` remained at revision `3` with no HPA; `postgres-pvc` in `dev` (`pvc-cb935e52-f84d-4489-b82c-ad557fe7e442`) and `prod` (`pvc-690d2770-9d81-4405-bca4-f9c980ffa9c6`) remained `Bound` with unchanged `volumeName`; external Secrets untouched; `load-gen` removed and Traefik port-forward stopped.
+## 15 October — HPA Day 3: Historical Session Record
+
+- October 15 was the planned HPA validation session. The historical Session 30 evidence record explicitly identified multi-replica scale-up and natural scale-down as unproven at closure.
+- The subsequently performed controlled HPA load test, scale-up, target-reference failure/recovery drill, and post-test verification were executed on **28 November 2026**, not October 15.
+- November 28 execution evidence is recorded separately below. These results must not be represented as October 15 execution evidence.
+
+## 16 October — HPA Verification Plan & Security/Infrastructure Gates
+
+- **HPA Status at October Closure:** The Session 30 evidence record documented the Dev HPA configuration (`minReplicas: 1`, `maxReplicas: 3`, CPU target `70%`) but explicitly recorded natural scale-down as **PENDING — NOT PROVEN**. The later November 28 controlled test separately confirmed scale-up to `3` replicas and eventual return to `1`; the exact natural `3 -> 2 -> 1` sequence is not claimed without supporting evidence.
+- **Dev/Prod & Storage Audit:** Dev and Prod workload configurations were documented as isolated. PostgreSQL PVC identities were preserved:
+  - Dev: `pvc-cb935e52-f84d-4489-b82c-ad557fe7e442`
+  - Prod: `pvc-690d2770-9d81-4405-bca4-f9c980ffa9c6`
+  - Neither PVC/PV nor PostgreSQL was deleted, recreated, or mutated.
+- **TLS:** The Session 30 closure record documented the Dev and Prod TLS certificate/SAN/expiry verification. These are recorded closure findings; this section does not independently assign new execution timestamps.
+- **RBAC:** `flask-app-sa` was audited; no application-specific Roles/RoleBindings were required. `automountServiceAccountToken: false`.
+- **NetworkPolicy:** Deferred because kindnet CNI enforcement was not verified.
+- **Terraform Native S3 Locking Gate (`/workspaces/aws-automation`):** Migration/deployment was deferred. No Terraform apply, destroy, or infrastructure mutation was performed for this gate.
+
+## 28 November 2026 — HPA Controlled Load Test & Failure Recovery
+
+- **Baseline:** Context `kind-october-k8s`, namespace `dev`, `HorizontalPodAutoscaler/flask-app-hpa` targeting `Deployment/flask-app`; minimum `1`, maximum `3`, CPU target `70%` over the `25m` CPU request. At `12:48:53 UTC`, CPU was `8%/70%` with `1` replica.
+- **Controlled Load:** Started bounded `load-gen` against `http://flask-app-svc.dev.svc.cluster.local/health` at `12:51:31 UTC`.
+- **Scale-Up:** At `12:52:02 UTC`, observed CPU `240%/70%` (`60m`); HPA initiated scale-up to `3` replicas. At `12:52:29 UTC`, all `3/3` Flask replicas were Ready and HPA reported `300%/70%`.
+- **Load Cleanup:** Deleted `load-gen` at `12:52:30 UTC`. At `12:53:02 UTC`, CPU had dropped to `181%/70%`, while the HPA still retained `3` replicas during stabilization.
+- **Failure/Recovery Drill:** Temporarily changed HPA `scaleTargetRef.name` to `flask-app-typo` at `13:02:55 UTC` and restored it to `flask-app` at `13:03:12 UTC`. Recovery and alignment with the `flask-dev` Helm release revision `9` were verified.
+- **Final State:** HPA reported `8%/70%`, minimum `1`, maximum `3`, current `1`; Flask Deployment was `1/1` Ready.
+- **Evidence Limitation:** This execution confirms scale-up from `1` to `3` and the eventual return to `1` after the load was removed. The supplied evidence does **not** establish the exact natural intermediate `3 -> 2 -> 1` transition, so that sequence is not claimed.
+- **Safety:** Production remained at Helm revision `3` without an HPA. PostgreSQL PVCs remained Bound with unchanged volume identities. `load-gen` was removed and the Traefik port-forward was stopped.

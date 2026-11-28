@@ -1,162 +1,493 @@
-# flask-devops-app - Kubernetes Deployment
+# flask-devops-app — Kubernetes Deployment & DevOps Capstone
+
+A hands-on Kubernetes/DevOps learning project deploying a Flask application with PostgreSQL in a local `kind` cluster. The repository documents deployment, Helm lifecycle management, storage preservation, ingress/TLS, autoscaling, controlled failure engineering, diagnosis, recovery, and reproducibility.
+
+**Project status:** Demonstration / learning project. **Not production-deployed.**
+
+![Kubernetes Flask + PostgreSQL Architecture](docs/k8s-flask-postgres-architecture.png)
+
+---
+
+## Table of Contents
+
+- [Project Overview](#project-overview)
+- [Architecture](#architecture)
+- [Environments](#environments)
+- [Technology Stack](#technology-stack)
+- [Helm](#helm)
+- [Autoscaling](#autoscaling)
+- [Ingress and TLS](#ingress-and-tls)
+- [Resource Configuration](#resource-configuration)
+- [Application Configuration and Secrets](#application-configuration-and-secrets)
+- [Health Probes](#health-probes)
+- [Storage and Data Preservation](#storage-and-data-preservation)
+- [Service Discovery and Request Flow](#service-discovery-and-request-flow)
+- [Security Decisions](#security-decisions)
+- [Failure Engineering and Troubleshooting](#failure-engineering-and-troubleshooting)
+- [Reproduction](#reproduction)
+- [Verification and Evidence](#verification-and-evidence)
+- [Known Limitations](#known-limitations)
+- [Deferred Work](#deferred-work)
+- [Repository Structure](#repository-structure)
+
+---
 
 ## Project Overview
 
-![Kubernetes Flask + PostgreSQL Architecture](docs/k8s-flask-postgres-architecture.png)
-A Kubernetes-deployed Flask application integrated with PostgreSQL, using Kubernetes Deployments, Services, ConfigMap/Secret configuration, health probes, a PersistentVolumeClaim, and a dedicated ServiceAccount. The project is a hands-on Kubernetes/DevOps learning system focused on deployment, dependency-aware health, failure engineering, diagnosis, recovery, and reproducibility.
+This project is a practical Kubernetes engineering and debugging exercise. It focuses on understanding Kubernetes reconciliation and operating a multi-component application—not simply applying manifests.
 
-## Quick Navigation
+Work documented in the repository includes:
 
-- [Architecture](#architecture)
-- [Failure Engineering](#failure-engineering)
-- [Debugging Method](#debugging-method)
-- [Reproduction](#reproduction)
-- [Security Notes](#security-notes)
-- [Known Limitations](#known-limitations)
-- [Future Work](#future-work)
+- Flask and PostgreSQL deployment and internal networking.
+- ConfigMap and Secret-based application configuration.
+- Readiness, liveness, and startup probe behavior.
+- Resource requests and limits.
+- PersistentVolumeClaim-backed PostgreSQL storage.
+- Dedicated ServiceAccount and workload API-access decisions.
+- Helm chart development, values, helpers, releases, upgrades, rollback, and adoption of existing resources.
+- Dev/Prod namespace isolation.
+- Traefik Ingress, host/path routing, and TLS.
+- Metrics-server prerequisites and Helm-managed CPU-based Horizontal Pod Autoscaling.
+- Controlled failures, evidence-based diagnosis, recovery, and data-preservation checks.
+- Reproducibility and documented verification procedures.
 
-## Project Purpose
+The project is a local learning environment. Successful tests in `kind` do not establish production readiness or production-grade durability, security, availability, or performance.
 
-This project exists as a hands-on Kubernetes engineering and debugging exercise. The work focuses on understanding Kubernetes reconciliation, service discovery, storage, probes, configuration, least-privilege identity, controlled failure injection, evidence-based diagnosis, recovery, and reproducibility.
+---
 
 ## Architecture
 
+### High-level application flow
+
 ```text
-                         ┌──────────────────────┐
-                         │   Test Client Pod    │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                         ┌──────────────────────┐
-                         │    flask-app-svc     │
-                         │       ClusterIP      │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                         ┌──────────────────────┐
-                         │     flask-app        │
-                         │     Deployment       │
-                         │      2 replicas      │
-                         └──────────┬───────────┘
-                                    │
-                       DB connection│
-                                    ▼
-                         ┌──────────────────────┐
-                         │    postgres-svc      │
-                         │       ClusterIP      │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                         ┌──────────────────────┐
-                         │      postgres        │
-                         │     Deployment       │
-                         │      1 replica       │
-                         └──────────┬───────────┘
-                                    │
-                                    ▼
-                         ┌──────────────────────┐
-                         │    postgres-pvc      │
-                         │   persistent data    │
-                         └──────────────────────┘
-
- Flask configuration:
-    flask-app-config  ──────► Flask Pod
-    flask-app-secret  ──────► Flask Pod
-
- Flask identity:
-    flask-app-sa ───────────► Flask Pod
+                        External / Test Client
+                                  |
+                                  v
+                         Traefik Ingress
+                         HTTP / HTTPS routing
+                                  |
+                 +----------------+----------------+
+                 |                                 |
+                 v                                 v
+             DEV NAMESPACE                    PROD NAMESPACE
+                 |                                 |
+        Dev Flask Ingress                  Prod Flask Ingress
+                 |                                 |
+                 v                                 v
+          flask-app-svc                       flask-app-svc
+             ClusterIP                           ClusterIP
+                 |                                 |
+                 v                                 v
+        Flask Deployment                    Flask Deployment
+        HPA-controlled                      Fixed replicas: 3
+        1–3 replicas                         No HPA
+                 |                                 |
+                 v                                 v
+           postgres-svc                       postgres-svc
+             ClusterIP                           ClusterIP
+                 |                                 |
+                 v                                 v
+        PostgreSQL Deployment              PostgreSQL Deployment
+             1 replica                           1 replica
+                 |                                 |
+                 v                                 v
+           postgres-pvc                       postgres-pvc
+         Dev persistent storage             Prod persistent storage
 ```
 
-## Resource Map
+### Configuration and workload identity
 
-| Resource Type | Purpose |
-| --- | --- |
-| `flask-app` | Deployment: Runs Flask application |
-| `flask-app-svc` | Service: Internal access to Flask Pods |
-| `flask-app-config` | ConfigMap: Non-sensitive application configuration |
-| `flask-app-secret` | Secret: Sensitive Flask DB configuration |
-| `postgres` | Deployment: Runs PostgreSQL |
-| `postgres-svc` | Service: Internal PostgreSQL service discovery |
-| `postgres-pvc` | PersistentVolumeClaim: PostgreSQL persistent storage |
-| `flask-app-sa` | ServiceAccount: Workload identity |
+```text
+flask-app-config  ────────► Flask Pod(s)
+flask-app-secret  ────────► Flask Pod(s)
+flask-app-sa      ────────► Flask Pod(s)
+```
 
-## Request Flow
+The Dev and Prod workloads are deployed into separate Kubernetes namespaces and use namespace-scoped resources, including their own PostgreSQL workload and PVC.
 
-`client` → `flask-app-svc` → `flask-app Pod` → `postgres-svc` → `postgres Pod`
+---
 
-## Configuration
+## Environments
 
-Application environment variables (`APP_MODE`, `DB_HOST`, `DB_NAME`, `DB_PORT`) are injected via ConfigMap.
+| Environment | Namespace | Helm release | Chart version | Current documented workload state |
+|---|---|---|---|---|
+| Dev | `dev` | `flask-dev` | `0.4.0` | Flask Deployment controlled by HPA, 1–3 replicas; PostgreSQL 1 replica |
+| Prod | `prod` | `flask-prod` | `0.3.0` | Flask Deployment fixed at 3 replicas; PostgreSQL 1 replica; no HPA |
 
-## Secret Handling
+The release versions and workload configuration above reflect the repository's recorded verification state. They are not a claim that both releases are currently running the same chart version.
 
-Database credentials are created locally and supplied to Kubernetes as a Secret. Runtime Secret values are not committed to the repository. The repository therefore contains configuration/templates and operational instructions, not the actual runtime credential value.
+### Namespace isolation
 
-**Important:** Base64 encoding is not encryption. Base64 is a reversible representation format; confidentiality depends on access control and, where configured, encryption at rest or an external secrets-management system.
+Dev and Prod use separate namespaces and separately managed Helm releases. They have distinct application and database resources, ConfigMaps, Secrets, Services, PVCs, and Ingress resources.
 
-## Probes
+The project verifies separation and resource state within its local `kind` environment. Namespace isolation is not equivalent to a complete production security boundary.
 
-Readiness uses `/health` because the endpoint represents the application's dependency-aware health state.
+---
 
-Liveness uses `/`. This route is documented here only after its route/code semantics and live runtime behavior were verified as appropriate for process health and independent of the PostgreSQL dependency.
+## Technology Stack
 
-The startup probe provides startup protection before normal readiness and liveness behavior takes over, following the probe reasoning established earlier in September.
+- Kubernetes using a local `kind` cluster
+- Helm
+- Flask application
+- PostgreSQL
+- Kubernetes Deployments, Services, ConfigMaps, Secrets, ServiceAccounts, PVCs, and probes
+- Metrics Server and `autoscaling/v2` HorizontalPodAutoscaler
+- Traefik Ingress Controller
+- TLS certificates stored as Kubernetes TLS Secrets
+- Docker container images
 
-## Resources
+---
 
-| Workload | Resource | Request | Limit |
-| --- | --- | --- | --- |
-| Flask | CPU | 50m | 150m |
-| Flask | Memory | 64Mi | 128Mi |
-| PostgreSQL | CPU | 100m | 300m |
-| PostgreSQL | Memory | 256Mi | 512Mi |
+## Helm
 
-These are reasoned baseline values for the learning environment. They are **not** load-tested or production-tuned measurements.
+The application is managed using a Helm chart with shared templates and environment-specific values.
 
-## Service Discovery
+### Chart
 
-`flask-app-svc` and `postgres-svc` are the internal Service DNS names used for discovery via the Kubernetes ClusterIP mechanism.
+```text
+helm/flask-devops-app/
+├── Chart.yaml
+├── values.yaml
+├── values-dev.yaml
+├── values-prod.yaml
+└── templates/
+```
 
-## RBAC Decisions
+The chart includes templates for the application's Kubernetes resources and conditional HPA configuration.
 
-`flask-app-sa` is a dedicated workload identity. The application has no functional need to call the Kubernetes API for its core operation, so no additional Role or RoleBinding is granted. `automountServiceAccountToken: false` is configured because the application does not require an in-cluster Kubernetes API credential. The permission boundary is verified with `kubectl auth can-i`.
+### Releases
 
-## Storage
+| Release | Namespace | Recorded deployed revision | Chart |
+|---|---|---|---|
+| `flask-dev` | `dev` | 9 | `flask-devops-app-0.4.0` |
+| `flask-prod` | `prod` | 3 | `flask-devops-app-0.3.0` |
 
-PostgreSQL uses `postgres-pvc` for persistent storage in the kind-based learning environment. The current environment uses kind's local-path-provisioner/storage behavior. This is **not production-durable storage** and there is no tested backup/restore mechanism in this project. A PVC provides persistence semantics; it is not itself a backup strategy.
+The Dev release includes the Helm-managed HPA. The Prod release does not.
 
-## Failure Engineering
+### Helm lifecycle work
 
-Tested failure classes include ConfigMap value failures, Service selector routing failures, PostgreSQL dependency outages, authentication failures, broken readiness endpoints, and probe sensitivity tuning. Full diagnostic history is tracked in [`debugging-log/README.md`](debugging-log/README.md).
+The documented exercises include:
 
-## Debugging Method
+- Chart creation and rendering.
+- Shared templates, helper functions, and environment-specific values.
+- Helm lint and rendered-manifest validation.
+- Adoption of existing Kubernetes resources into Helm management.
+- Upgrade failure diagnosis and recovery.
+- Rollback.
+- Verification that PostgreSQL PVC identity and data-preservation boundaries were maintained.
+- Helm-managed Dev HPA integration.
 
-Evidence-based diagnostic methodology is documented in [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md).
+Rendered examples are retained under [`docs/helm/rendered/`](docs/helm/rendered/).
+
+---
+
+## Autoscaling
+
+### Dev HPA
+
+The Dev environment uses a `HorizontalPodAutoscaler` with API version `autoscaling/v2`.
+
+| Setting | Value |
+|---|---:|
+| Target | `Deployment/flask-app` in `dev` |
+| Minimum replicas | 1 |
+| Maximum replicas | 3 |
+| CPU utilization target | 70% |
+| CPU request used for utilization | 25m |
+
+The HPA is enabled through Dev Helm values. The Deployment's fixed `spec.replicas` is omitted when HPA is enabled so the autoscaler controls replica count.
+
+### Verification status
+
+The controlled test recorded on **28 November 2026** verified:
+
+- Baseline at 1 replica with CPU below the configured target.
+- Controlled load causing scale-up from 1 to 3 replicas.
+- Three replicas becoming Ready during the test.
+- Load removal and CPU reduction.
+- The workload eventually returning to 1 replica.
+- A controlled `scaleTargetRef` name failure and subsequent recovery.
+
+The available evidence does **not** establish the exact natural intermediate `3 → 2 → 1` transition. This README does not claim that sequence.
+
+Prod has no HPA and retains its fixed replica configuration.
+
+---
+
+## Ingress and TLS
+
+Traefik is used for HTTP/HTTPS ingress in the local cluster.
+
+### Hosts
+
+| Environment | Host |
+|---|---|
+| Dev | `dev.flask.k8s-capstone.local` |
+| Prod | `flask.k8s-capstone.local` |
+
+The repository documents host-based routing and path-based routing exercises, including a routing demonstration workload in Prod.
+
+Separate TLS Secrets/certificates are used for Dev and Prod. The recorded verification includes certificate identity/SAN matching and validity checks for the certificates present in the tested environment.
+
+Ingress/TLS behavior was exercised through controlled failure drills, diagnosis, and recovery. Local `kind` ingress and TLS verification do not establish public Internet exposure or production certificate lifecycle readiness.
+
+---
+
+## Resource Configuration
+
+### Flask application
+
+The following resource configurations were recorded from the tested deployments:
+
+| Environment | Resource | Request | Limit |
+|---|---|---:|---:|
+| Dev | CPU | 25m | 75m |
+| Dev | Memory | 32Mi | 64Mi |
+| Prod | CPU | 50m | 150m |
+| Prod | Memory | 64Mi | 128Mi |
+
+The Dev CPU request is also the HPA utilization reference.
+
+### PostgreSQL
+
+The original project configuration documents the following baseline values:
+
+| Resource | Request | Limit |
+|---|---:|---:|
+| CPU | 100m | 300m |
+| Memory | 256Mi | 512Mi |
+
+These are configuration baselines for the learning environment, not load-tested or production-tuned measurements.
+
+---
+
+## Application Configuration and Secrets
+
+Non-sensitive application settings are provided through the ConfigMap `flask-app-config`. Documented environment settings include:
+
+- `APP_MODE`
+- `DB_HOST`
+- `DB_NAME`
+- `DB_PORT`
+
+Database credentials are supplied through a Kubernetes Secret (`flask-app-secret` in the project configuration).
+
+Runtime Secret values are not intended to be committed. Local credential creation and deployment instructions are documented separately; use the repository's Secret template and reproduction instructions rather than committing real credentials.
+
+**Base64 is not encryption.** Kubernetes Secret confidentiality depends on access controls and cluster configuration, including encryption at rest where configured. This project does not claim an externally managed secrets system.
+
+---
+
+## Health Probes
+
+The project uses Kubernetes startup, readiness, and liveness probes.
+
+- **Readiness:** `/health` represents application health including the documented dependency-aware database check. An unready pod should not receive normal Service traffic.
+- **Liveness:** `/` is used as the liveness endpoint based on the route's intended process-health semantics. Liveness should not be coupled unnecessarily to a transient external dependency.
+- **Startup:** Startup protection allows the application time to initialize before normal readiness and liveness checks take effect.
+
+Probe behavior, endpoint failures, and probe sensitivity were explored through controlled failure exercises. See the debugging history for specific test details.
+
+---
+
+## Storage and Data Preservation
+
+PostgreSQL uses a `PersistentVolumeClaim` named `postgres-pvc` in each relevant namespace.
+
+The local `kind` environment uses its configured local storage provisioning behavior. PVC-backed storage provides persistence across pod replacement, but it is not a backup strategy.
+
+The repository records storage-preservation verification during Helm adoption, upgrades, rollback, and other controlled operations. The Dev and Prod PVCs have distinct bound volume identities in the recorded verification.
+
+**Limitations:** the project does not demonstrate production-durable storage, tested disaster recovery, or a verified backup/restore process.
+
+---
+
+## Service Discovery and Request Flow
+
+The Flask application uses Kubernetes Service DNS for internal communication.
+
+```text
+Flask application
+    |
+    +-- flask-app-svc  (ClusterIP; application traffic)
+    |
+    +-- postgres-svc   (ClusterIP; database traffic)
+```
+
+The documented application flow is:
+
+```text
+Client
+  → Ingress
+  → flask-app-svc
+  → Flask Pod
+  → postgres-svc
+  → PostgreSQL Pod
+  → postgres-pvc
+```
+
+Services provide stable discovery and routing independently of individual pod addresses.
+
+---
+
+## Security Decisions
+
+### ServiceAccount and API access
+
+The Flask workload uses the dedicated ServiceAccount `flask-app-sa`.
+
+The application does not require Kubernetes API access for its core function. The recorded deployment configuration sets:
+
+```yaml
+automountServiceAccountToken: false
+```
+
+The RBAC audit found no application-specific Roles or RoleBindings required for this workload. The documented decision is **RBAC audited — no application RBAC required**, rather than granting unnecessary permissions.
+
+### NetworkPolicy
+
+NetworkPolicy work is **deferred**. The recorded local cluster uses `kindnet`, and enforcement was not verified. NetworkPolicy objects must not be represented as effective isolation unless the active CNI is confirmed to enforce them and the policy behavior is tested.
+
+### Additional security limitations
+
+- Kubernetes Secrets are used; an external secrets-management system is not implemented.
+- Container image signing/provenance is not established.
+- NetworkPolicy enforcement is not verified.
+- Local namespace separation is not a complete production security boundary.
+- The project is not a production security certification.
+
+---
+
+## Failure Engineering and Troubleshooting
+
+Failure engineering is a core project activity. Controlled exercises include:
+
+- Configuration failures.
+- Service selector and routing failures.
+- PostgreSQL dependency outages.
+- Authentication/configuration errors.
+- Broken readiness endpoints.
+- Probe sensitivity and recovery behavior.
+- Helm rendering, upgrade, rollback, and resource-adoption failures.
+- Ingress/TLS failure drills.
+- HPA target-reference failure and recovery.
+
+The full chronological records are available in [`debugging-log/`](debugging-log/), including the October-specific log.
+
+The diagnostic method is documented in [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md). It emphasizes observing the actual Kubernetes state, checking events and logs, identifying the failure boundary, changing only the relevant component, and verifying recovery.
+
+---
 
 ## Reproduction
 
-For instructions on independently rebuilding and verifying this stack from scratch, see [`docs/reproduction.md`](docs/reproduction.md).
-**Verified reproduction:** Rebuilt in isolated namespace `sep28-repro` with PostgreSQL and Flask rollouts, EndpointSlice verification, and `/health` returning `{"database":"connected","status":"healthy"}`.
+For the documented rebuild and verification procedure, follow [`docs/reproduction.md`](docs/reproduction.md).
 
-## Verification
+The repository records an isolated reproduction in namespace `sep28-repro`, including PostgreSQL and Flask rollouts, EndpointSlice checks, and a successful `/health` response indicating a connected database.
 
-The application and its dependencies have been tested and verified locally using `kind`.
+Follow the reproduction document for prerequisites, local Secret setup, commands, and cleanup. Do not assume the local cluster's existing state is a fresh-install procedure.
 
-## Security Notes
+---
 
-Security boundaries, limitations, and supply chain reasoning are documented in [`docs/production-readiness-review.md`](docs/production-readiness-review.md).
+## Verification and Evidence
+
+Verification is recorded through Kubernetes and Helm evidence rather than inferred from configuration alone.
+
+The project evidence includes checks such as:
+
+```bash
+kubectl get deployments,pods,services,endpointslices -A
+kubectl get pvc -A
+kubectl get ingress -A
+kubectl get hpa -A
+helm list -A
+helm history flask-dev -n dev
+helm history flask-prod -n prod
+helm get manifest flask-dev -n dev
+helm get manifest flask-prod -n prod
+```
+
+Use the namespace and resource-specific commands in the relevant reproduction or debugging entry when checking a particular feature.
+
+Supporting records:
+
+- [`debugging-log/README.md`](debugging-log/README.md)
+- [`debugging-log/october/README.md`](debugging-log/october/README.md)
+- [`docs/october-sessions-20-30-evidence.md`](docs/october-sessions-20-30-evidence.md)
+- [`docs/production-readiness-review.md`](docs/production-readiness-review.md)
+- [`docs/helm-chart.md`](docs/helm-chart.md)
+- [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md)
+- [`docs/reproduction.md`](docs/reproduction.md)
+
+Evidence is time-specific. The current state of a cluster can change after a verification record is created.
+
+---
 
 ## Known Limitations
 
-- Single-instance PostgreSQL; no HA and no backup/restore tested.
-- Secrets are base64-encoded Kubernetes Secrets, not externally managed.
-- Image references: `tanayjain29/flask-devops-app:sha-a8f36ea` and `postgres:15` used for execution; no signing/provenance.
-- Not load-tested; resource values are reasoned defaults, not measured-and-tuned.
+- Local `kind` learning environment; not production-deployed.
+- PostgreSQL is a single replica per namespace; no database HA is implemented.
+- No tested backup/restore or disaster-recovery procedure.
+- Local storage provisioning is not production-durable storage.
+- Kubernetes Secrets are not externally managed.
+- Resource values are reasoned baselines, not production-tuned measurements.
+- The project has not been load-tested to establish production capacity.
+- Dev HPA behavior has been controlled-tested; the exact natural intermediate `3 → 2 → 1` sequence is not established by the available evidence.
+- Prod has no HPA.
+- NetworkPolicy enforcement is unverified and deferred.
+- Image signing, provenance, and a production supply-chain security workflow are not implemented.
+- Local ingress/TLS tests do not establish public exposure, automated certificate renewal, or production edge security.
+- Namespace isolation does not replace a full production security architecture.
 
-## Future Work
+---
 
-Potential future extensions include EKS, Helm-based packaging, managed PostgreSQL, and external secrets management. These are deferred items and are not represented as completed work in this repository.
+## Deferred Work
+
+These are potential future extensions, not completed project features:
+
+- EKS or another managed Kubernetes environment.
+- Production-grade persistent storage and a tested backup/restore workflow.
+- Managed PostgreSQL or a high-availability database design.
+- External secrets management.
+- NetworkPolicy implementation after CNI enforcement is verified.
+- Image signing, provenance, and supply-chain controls.
+- Further load testing and evidence-based resource tuning.
+- Production-grade monitoring, alerting, and operational recovery procedures.
+
+---
+
+## Repository Structure
+
+```text
+.
+├── debugging-log/
+│   ├── README.md
+│   └── october/
+│       └── README.md
+├── docs/
+│   ├── helm-chart.md
+│   ├── kubernetes-troubleshooting.md
+│   ├── october-sessions-20-30-evidence.md
+│   ├── production-readiness-review.md
+│   ├── reproduction.md
+│   └── helm/
+│       └── rendered/
+├── helm/
+│   └── flask-devops-app/
+│       ├── Chart.yaml
+│       ├── values.yaml
+│       ├── values-dev.yaml
+│       ├── values-prod.yaml
+│       └── templates/
+├── manifests/
+└── README.md
+```
+
+The tree above is an overview of the principal project areas, not an exhaustive listing of every file.
+
+---
 
 ## Project Status
 
 **Demonstration / learning project. NOT production-deployed.**
+
+The project demonstrates practical Kubernetes and DevOps workflows, controlled failure engineering, Helm lifecycle operations, ingress/TLS configuration, storage-preservation checks, and verified Dev HPA behavior in a local environment. Its documented successes and limitations are intentionally evidence-based.
