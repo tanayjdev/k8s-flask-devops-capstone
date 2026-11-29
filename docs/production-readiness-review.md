@@ -1,7 +1,9 @@
-# Production Readiness Review
+# September Baseline — Production Readiness Review (Historical Snapshot)
+
+> **Historical scope:** This review records the September 23–25 baseline. It predates the October Helm conversion, Traefik Ingress/TLS work, and Dev HPA integration. The replica counts and resource values below describe that September snapshot; they are not the current October capstone state. For the later documented configuration, use the [main README](../README.md), [October debugging log](../debugging-log/october/README.md), and [supplemental HPA validation](hpa-controlled-validation.md).
 
 ## 1. Reliability
-### Current Capstone Design
+### September Baseline Design
 - **Actual Flask replica configuration:** 2 replicas.
 - **Actual Postgres replica configuration:** 1 replica.
 - **Actual readiness behavior observed:** Dependency-aware. When Postgres drops, Flask drops to 0/1 Ready, removing it from endpoints.
@@ -15,7 +17,7 @@
 - **What it does not demonstrate:** Database failover or stateful high availability.
 
 ## 2. Resource Management
-### Current Capstone Design
+### September Baseline Design
 - **Flask requests/limits:** CPU 50m/150m, Memory 64Mi/128Mi.
 - **Postgres requests/limits:** CPU 100m/300m, Memory 256Mi/512Mi.
 - **Evidence:** Verified via `kubectl describe pod`. Postgres has a higher baseline due to internal buffers and connection overhead.
@@ -26,7 +28,7 @@
 - **Metrics/tuning approach:** Implement Prometheus/Grafana, analyze peak/idle loads, and adjust via Vertical Pod Autoscaler (VPA) or manual tuning.
 
 ## 3. Storage
-### Current Capstone Design
+### September Baseline Design
 - **PVC:** `postgres-pvc` (Bound, 500Mi).
 - **StorageClass:** `standard`.
 - **Provisioner:** `rancher.io/local-path` (kind default).
@@ -38,7 +40,7 @@
 - **Failure-domain consideration:** `local-path` ties data to a single node. Production requires node-independent cloud block storage (e.g., EBS, pd-ssd).
 
 ## 4. Networking
-### Current Capstone Design
+### September Baseline Design
 - **flask-app-svc:** ClusterIP (Port 80 -> Target 5000).
 - **postgres-svc:** ClusterIP (Port 5432 -> Target 5432).
 - **EndpointSlice evidence:** Both services successfully map to Ready backend IPs.
@@ -49,7 +51,7 @@
 - **Production networking considerations:** Ingress controllers for external access, NetworkPolicies for zero-trust traffic isolation between namespaces/workloads.
 
 ## 5. Configuration + Secrets
-### Current Capstone Design
+### September Baseline Design
 - **ConfigMap usage:** Injects `APP_MODE`, `DB_HOST`, `DB_NAME`, `DB_PORT`.
 - **Secret usage:** Injects `DB_USER`, `DB_PASSWORD`.
 - **Repository hygiene:** Only a safe template is committed. Real secrets are injected via `/tmp`.
@@ -65,7 +67,7 @@
 - **Credential rotation:** Implement automated rotation for database passwords.
 
 ## 6. Identity + RBAC
-### Current Capstone Design
+### September Baseline Design
 - **ServiceAccount:** `flask-app-sa`.
 - **automountServiceAccountToken:** `false`.
 - **Role / RoleBinding:** None.
@@ -79,7 +81,7 @@
 - Add permissions only for a real workload requirement. The application serves HTTP and queries a DB; it requires zero Kubernetes API access. The current least-privilege design is optimal.
 
 ## 7. Image / Supply Chain
-### Current Capstone Design
+### September Baseline Design
 - **Flask image:** `tanayjain29/flask-devops-app:sha-a8f36ea`
 - **Postgres image:** `postgres:15`
 - **Verified/pinned reference:** Yes. Avoided `:latest`.
@@ -91,7 +93,7 @@
 - **Admission controls:** Use Kyverno or OPA Gatekeeper to block unsigned or unpinned images from running.
 
 ## 8. Probes
-### Current Capstone Design
+### September Baseline Design
 - **startupProbe:** `/health` (Allows initial DB connection pool establishment).
 - **readinessProbe:** `/health` (Dependency-aware. Stops traffic if DB drops).
 - **livenessProbe:** `/` (Process-health. Only restarts if the Flask process itself hangs/crashes).
@@ -141,8 +143,8 @@
 ## Evidence Discipline
 All execution claims in this review are based on actual recorded cluster evidence from Sep 23-25.
 
-## Final Handoff
-- **Current capstone health:** 2 Flask Pods Ready, 1 Postgres Pod Ready, /health = connected.
+## September Baseline Handoff
+- **Recorded September baseline health:** 2 Flask Pods Ready, 1 Postgres Pod Ready, `/health` = connected.
 - **ServiceAccount:** `flask-app-sa` present.
 - **Token automount:** `false`.
 - **RBAC:** Verified least-privilege (no roles).
