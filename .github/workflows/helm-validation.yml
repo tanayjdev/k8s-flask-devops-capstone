@@ -1,0 +1,76 @@
+name: Helm validation
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-helm:
+    name: Lint, render, and validate Dev/Prod
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v4
+        with:
+          version: v4.3.0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install YAML parser
+        run: python -m pip install --disable-pip-version-check PyYAML==6.0.2
+
+      - name: Lint chart with Dev and Prod values
+        run: |
+          helm lint helm/flask-devops-app -f helm/flask-devops-app/values-dev.yaml
+          helm lint helm/flask-devops-app -f helm/flask-devops-app/values-prod.yaml
+
+      - name: Render Dev and Prod manifests
+        shell: bash
+        run: |
+          set -euo pipefail
+          helm template flask-dev helm/flask-devops-app \
+            --namespace dev \
+            -f helm/flask-devops-app/values-dev.yaml \
+            > "$RUNNER_TEMP/dev.yaml"
+          helm template flask-prod helm/flask-devops-app \
+            --namespace prod \
+            -f helm/flask-devops-app/values-prod.yaml \
+            > "$RUNNER_TEMP/prod.yaml"
+
+      - name: Validate chart invariants
+        run: |
+          python scripts/validate_helm_render.py "$RUNNER_TEMP/dev.yaml" "$RUNNER_TEMP/prod.yaml"
+
+      - name: Parse source manifests and committed render YAML
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+
+          roots = (Path("manifests"), Path("docs/helm/rendered"))
+          files = sorted(path for root in roots for path in root.rglob("*.yaml"))
+          if not files:
+              raise SystemExit("No source or rendered YAML files were found.")
+          for path in files:
+              list(yaml.safe_load_all(path.read_text(encoding="utf-8")))
+          print(f"PASS: parsed {len(files)} source/render YAML files")
+          PY
+
+      - name: Ensure committed render snapshots are current
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -u docs/helm/rendered/dev.yaml "$RUNNER_TEMP/dev.yaml"
+          diff -u docs/helm/rendered/prod.yaml "$RUNNER_TEMP/prod.yaml"
