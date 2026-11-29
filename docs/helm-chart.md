@@ -1,8 +1,10 @@
-# Helm chart: flask-devops-app
+# Helm Chart — Initial Conversion Notes (October 5–6)
+
+> **Historical phase note:** This page describes only the first chart-conversion phase, when the Flask Deployment, Service, and ConfigMap were initially templated. The chart was subsequently expanded to cover PostgreSQL, PVCs, ServiceAccount, Ingress, and conditional HPA resources. Do not treat the narrow initial scope below as the final chart inventory; see the [current chart](../helm/flask-devops-app/) and [October log](../debugging-log/october/README.md).
 
 Chart location: helm/flask-devops-app/
 
-## Scope: October 5–6
+## Initial Scope: October 5–6
 The chart templates only the Flask Deployment, Service and ConfigMap.
 PostgreSQL, PVCs, Secret and ServiceAccount remain outside the chart
 during this phase and continue to be managed by raw manifests.
