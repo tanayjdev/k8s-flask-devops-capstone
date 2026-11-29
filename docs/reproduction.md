@@ -1,4 +1,6 @@
-# Reproduction Procedure
+# September Baseline — Manifest-Based Reproduction
+
+> **Scope:** This is the recorded September rebuild of the Flask + PostgreSQL baseline in the isolated namespace `sep28-repro`. It is not a fresh kind-cluster installation and does not reproduce the full October Helm + Traefik + HPA configuration. The October deployment state and separate HPA validation are documented in the [main README](../README.md) and [October log](../debugging-log/october/README.md).
 
 ## Prerequisites
 - `kind` cluster running.
