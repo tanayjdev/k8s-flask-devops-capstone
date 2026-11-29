@@ -183,20 +183,6 @@ Every meaningful hunk must be reviewed; differences are not automatically harmle
 - **Chart & Render Validation:** Chart bumped from `0.3.0` to `0.4.0`; added `hpa:` defaults (`enabled: false`) in `values.yaml`, enabled `hpa` (`minReplicas: 1`, `maxReplicas: 3`, `targetCPUUtilization: 70`) in `values-dev.yaml`, disabled `hpa` in `values-prod.yaml`, conditionally omitted `spec.replicas` in `templates/deployment.yaml` when `.Values.hpa.enabled` is true, and added `templates/hpa.yaml` (`autoscaling/v2`). `helm lint` passed; dev rendered 9 resources (1 HPA, `spec.replicas` omitted on `flask-app`); prod rendered 8 resources (0 HPAs, fixed replicas preserved); no Secrets rendered.
 - **Deployment & Isolation:** Upgraded `flask-dev` in `dev` (rev 8 -> 9); created `HorizontalPodAutoscaler/flask-app-hpa` (`autoscaling/v2`) targeting `Deployment/flask-app` (`1` to `3` replicas, `70%` CPU utilization); `postgres-pvc` volume `pvc-cb935e52-f84d-4489-b82c-ad557fe7e442` remained `Bound` and unchanged; `flask-prod` remained at revision `3` with no HPA.
 
-## 15 October — HPA Day 3: Controlled Load Test, Failure Recovery & Verification
+## Supplemental HPA Controlled Validation
 
-- **HPA Configuration & Baseline:** Context `kind-october-k8s`, namespace `dev`, `HorizontalPodAutoscaler/flask-app-hpa` targeting `Deployment/flask-app`. The HPA was configured with a minimum of `1`, maximum of `3` replicas, and a CPU utilization target of `70%` against the `25m` CPU request. The baseline showed CPU utilization at `8%/70%` with `1` replica.
-- **Controlled Load:** Started a bounded `load-gen` workload against `http://flask-app-svc.dev.svc.cluster.local/health` to validate the Dev HPA response under controlled CPU load.
-- **Scale-Up:** CPU utilization reached `240%/70%` (`60m`), triggering HPA scale-up. The Flask Deployment reached `3/3` Ready replicas, with HPA reporting `300%/70%` CPU utilization.
-- **Load Cleanup & Stabilization:** Removed the `load-gen` workload after the scale-up test. CPU utilization subsequently decreased to `181%/70%`, while the HPA retained `3` replicas during the stabilization period.
-- **Failure/Recovery Drill:** Temporarily introduced an invalid HPA `scaleTargetRef.name` (`flask-app-typo`) to validate failure detection and recovery. Restored the target to `flask-app` and verified recovery and alignment with the `flask-dev` Helm release revision `9`.
-- **Final State & Scale-Down:** HPA returned to `8%/70%` CPU utilization with its configured minimum `1`, maximum `3`, and current `1` replica. The Flask Deployment was verified at `1/1` Ready.
-- **Evidence Limitation:** The validation confirms scale-up from `1` to `3` replicas and the eventual return to `1` after load removal. The exact natural intermediate `3 → 2 → 1` transition was not independently established and is therefore not claimed.
-- **Dev/Prod & Storage Safety:** Production remained unchanged at Helm revision `3`, without an HPA. PostgreSQL PVCs remained Bound with unchanged volume identities:
-  - Dev: `pvc-cb935e52-f84d-4489-b82c-ad557fe7e442`
-  - Prod: `pvc-690d2770-9d81-4405-bca4-f9c980ffa9c6`
-- **TLS Verification:** Dev and Prod TLS certificate, SAN, and expiry verification were documented as closure findings. No new execution timestamps are assigned to these checks.
-- **RBAC:** Audited `flask-app-sa`; no application-specific Roles/RoleBindings were required. `automountServiceAccountToken: false`.
-- **NetworkPolicy:** Deferred because kindnet CNI enforcement was not verified.
-- **Terraform Native S3 Locking Gate (`/workspaces/aws-automation`):** Migration/deployment remained deferred. No Terraform `apply`, `destroy`, or infrastructure mutation was performed for this gate.
-- **Cleanup:** Removed `load-gen` and stopped the Traefik port-forward. Dev HPA and application workloads were left in their verified final state.
+The controlled load-test and recovery evidence is maintained separately in [HPA Controlled Validation & Recovery](../../docs/hpa-controlled-validation.md). This keeps the supplemental validation out of the dated October session chronology.
