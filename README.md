@@ -4,6 +4,8 @@ A hands-on Kubernetes/DevOps learning project deploying a Flask application with
 
 **Project status:** Demonstration / learning project. **Not production-deployed.**
 
+**Technical write-up:** [From Kubernetes Fundamentals to Helm, Ingress, TLS & Autoscaling: My Capstone Journey](https://dev.to/tanayjdev/from-kubernetes-fundamentals-to-helm-ingress-tls-autoscaling-my-capstone-journey-1je2)
+
 ![Kubernetes Flask + PostgreSQL Architecture](docs/k8s-flask-postgres-architecture.svg)
 
 ---
@@ -26,6 +28,7 @@ A hands-on Kubernetes/DevOps learning project deploying a Flask application with
 - [Failure Engineering and Troubleshooting](#failure-engineering-and-troubleshooting)
 - [Reproduction](#reproduction)
 - [Verification and Evidence](#verification-and-evidence)
+- [Automated Validation](#automated-validation)
 - [Known Limitations](#known-limitations)
 - [Deferred Work](#deferred-work)
 - [Repository Structure](#repository-structure)
@@ -177,9 +180,23 @@ The documented exercises include:
 - Verification that PostgreSQL PVC identity and data-preservation boundaries were maintained.
 - Helm-managed Dev HPA integration.
 
-Rendered examples are retained under [`docs/helm/rendered/`](docs/helm/rendered/).
+Rendered examples are retained under [`docs/helm/rendered/`](docs/helm/rendered/). They are generated from the current source chart (`0.4.0`) and are review artifacts, not live-cluster exports. The recorded Prod release above remains at chart `0.3.0`; the rendered Prod example does not claim that Prod was upgraded.
 
 ---
+
+## Automated Validation
+
+GitHub Actions runs the Helm validation workflow on pushes to `main`, pull requests, and manual dispatch. It:
+
+- runs `helm lint` against both Dev and Prod values;
+- renders both releases using the pinned Helm version used for this project;
+- parses the repository's Kubernetes manifests and rendered YAML;
+- checks expected resource counts, HPA/replica settings, probes, Service ports, Ingress/TLS hosts, PVC settings, and external Secret references;
+- fails when the checked-in Dev/Prod render snapshots differ from freshly generated output.
+
+The checks validate chart rendering and repository YAML. They do **not** create a cluster, deploy workloads, or replace live runtime verification.
+
+The validation logic is in [`scripts/validate_helm_render.py`](scripts/validate_helm_render.py), with the workflow in [`.github/workflows/helm-validation.yml`](.github/workflows/helm-validation.yml).
 
 ## Autoscaling
 
@@ -384,7 +401,7 @@ For the documented rebuild and verification procedure, follow [`docs/reproductio
 
 The repository records an isolated reproduction in namespace `sep28-repro`, including PostgreSQL and Flask rollouts, EndpointSlice checks, and a successful `/health` response indicating a connected database.
 
-Follow the reproduction document for prerequisites, local Secret setup, commands, and cleanup. Do not assume the local cluster's existing state is a fresh-install procedure.
+Follow the reproduction document for prerequisites, local Secret setup, commands, and cleanup. **Scope:** this is a verified September baseline rebuild in an isolated namespace, not a clean-cluster rebuild of the complete October Helm + Traefik + HPA environment. It verifies namespace-level reconstruction; it is not evidence of a fresh kind-cluster installation.
 
 ---
 
@@ -413,7 +430,7 @@ Supporting records:
 - [`debugging-log/README.md`](debugging-log/README.md)
 - [`debugging-log/october/README.md`](debugging-log/october/README.md)
 - [`docs/october-sessions-20-30-evidence.md`](docs/october-sessions-20-30-evidence.md)
-- [`docs/production-readiness-review.md`](docs/production-readiness-review.md)
+- [`docs/production-readiness-review.md`](docs/production-readiness-review.md) (September baseline snapshot)
 - [`docs/helm-chart.md`](docs/helm-chart.md)
 - [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md)
 - [`docs/reproduction.md`](docs/reproduction.md)
@@ -431,7 +448,7 @@ Evidence is time-specific. The current state of a cluster can change after a ver
 - Local storage provisioning is not production-durable storage.
 - Kubernetes Secrets are not externally managed.
 - Resource values are reasoned baselines, not production-tuned measurements.
-- The project has not been load-tested to establish production capacity.
+- The bounded HPA exercise is a controlled lab validation, not a representative production-capacity benchmark; production throughput and capacity have not been established.
 - Dev HPA behavior has been controlled-tested; the exact natural intermediate `3 → 2 → 1` sequence is not established by the available evidence.
 - Prod has no HPA.
 - NetworkPolicy enforcement is unverified and deferred.
@@ -464,6 +481,9 @@ These are potential future extensions, not completed project features:
 │   ├── README.md
 │   └── october/
 │       └── README.md
+├── .github/
+│   └── workflows/
+│       └── helm-validation.yml
 ├── docs/
 │   ├── helm-chart.md
 │   ├── hpa-controlled-validation.md
@@ -481,6 +501,8 @@ These are potential future extensions, not completed project features:
 │       ├── values-prod.yaml
 │       └── templates/
 ├── manifests/
+├── scripts/
+│   └── validate_helm_render.py
 └── README.md
 ```
 
