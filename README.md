@@ -417,6 +417,7 @@ Supporting records:
 - [`docs/helm-chart.md`](docs/helm-chart.md)
 - [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md)
 - [`docs/reproduction.md`](docs/reproduction.md)
+- [`docs/hpa-controlled-validation.md`](docs/hpa-controlled-validation.md)
 
 Evidence is time-specific. The current state of a cluster can change after a verification record is created.
 
@@ -465,6 +466,7 @@ These are potential future extensions, not completed project features:
 │       └── README.md
 ├── docs/
 │   ├── helm-chart.md
+│   ├── hpa-controlled-validation.md
 │   ├── kubernetes-troubleshooting.md
 │   ├── october-sessions-20-30-evidence.md
 │   ├── production-readiness-review.md
