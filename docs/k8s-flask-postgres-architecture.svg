@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1160" viewBox="0 0 1600 1160" role="img" aria-labelledby="title desc">
+<title id="title">Kubernetes Flask and PostgreSQL DevOps Capstone Architecture</title>
+<desc id="desc">A local kind cluster with Traefik ingress, separate Dev and Prod namespaces, Helm releases, Flask application workloads, PostgreSQL services and persistent volumes, HPA verification, tested failure drills, and documented limitations.</desc>
+<defs>
+  <style>
+    text{font-family:Arial,Helvetica,sans-serif;fill:#17283f}
+    .h1{font-size:38px;font-weight:700;letter-spacing:-.5px}
+    .sub{font-size:18px;fill:#5b6b7d}
+    .section{font-size:22px;font-weight:700}
+    .boxhead{font-size:20px;font-weight:700}
+    .body{font-size:16px}
+    .small{font-size:14px;fill:#536477}
+    .tiny{font-size:13px;fill:#536477}
+    .dev{fill:#26845b}.prod{fill:#3269b1}
+    .line{stroke:#42576f;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .devline{stroke:#26845b;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+    .prodline{stroke:#3269b1;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#42576f"/></marker>
+  <marker id="arrowDev" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#26845b"/></marker>
+  <marker id="arrowProd" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 Z" fill="#3269b1"/></marker>
+</defs>
+<rect width="1600" height="1160" fill="#ffffff"/>
+<rect x="0" y="0" width="1600" height="9" fill="#3269b1"/>
+<text x="56" y="67" class="h1">Kubernetes Flask + PostgreSQL</text>
+<text x="58" y="103" class="sub">DEVOPS CAPSTONE  •  HELM  •  TRAEFIK INGRESS  •  HPA  •  TLS  •  FAILURE ENGINEERING</text>
+<text x="58" y="135" class="sub">Local multi-node kind cluster • Separate Dev and Prod namespaces • Evidence-based validation</text>
+
+<rect x="36" y="166" width="1528" height="655" rx="22" fill="#f8fafc" stroke="#d5dfe9" stroke-width="2"/>
+<text x="64" y="202" font-size="18" font-weight="700" fill="#17283f">LOCAL KIND CLUSTER</text>
+<text x="330" y="202" class="small">External test traffic is routed through Traefik to namespace-isolated workloads</text>
+
+<rect x="575" y="225" width="450" height="58" rx="13" fill="#ffffff" stroke="#3269b1" stroke-width="2"/>
+<text x="800" y="250" text-anchor="middle" class="boxhead">External / Test Client</text>
+<text x="800" y="270" text-anchor="middle" class="small">curl • browser • integration tests</text>
+<path d="M800 284 V310" class="line" marker-end="url(#arrow)"/>
+<rect x="475" y="314" width="650" height="62" rx="13" fill="#edf4fc" stroke="#3269b1" stroke-width="2"/>
+<text x="800" y="341" text-anchor="middle" class="boxhead">Traefik Ingress Controller</text>
+<text x="800" y="362" text-anchor="middle" class="small">Host / path routing • HTTPS / TLS termination</text>
+<path d="M800 377 V396 H416 V422" class="line" marker-end="url(#arrow)"/>
+<path d="M800 396 H1184 V422" class="line" marker-end="url(#arrow)"/>
+
+<!-- Dev namespace -->
+<rect x="56" y="425" width="720" height="365" rx="18" fill="#eef7f1" stroke="#a8d6bd" stroke-width="2"/>
+<text x="82" y="463" class="section dev">DEV NAMESPACE</text>
+<rect x="570" y="442" width="180" height="34" rx="10" fill="#d8f0e3" stroke="#a8d6bd"/>
+<text x="660" y="464" text-anchor="middle" font-size="15" font-weight="700" class="dev">Helm: flask-dev v0.4.0</text>
+<rect x="82" y="482" width="668" height="36" rx="9" fill="#ffffff" stroke="#a8d6bd"/>
+<text x="416" y="506" text-anchor="middle" font-size="16" font-weight="700" class="dev">dev.flask.k8s-capstone.local</text>
+
+<rect x="82" y="535" width="200" height="92" rx="11" fill="#ffffff" stroke="#9fc5b1"/>
+<text x="98" y="559" font-size="16" font-weight="700">CONFIG / IDENTITY</text>
+<text x="98" y="584" class="body">ConfigMap • Secret</text>
+<text x="98" y="607" class="small">ServiceAccount token mount off</text>
+
+<rect x="326" y="535" width="280" height="53" rx="10" fill="#ffffff" stroke="#26845b" stroke-width="2"/>
+<text x="466" y="558" text-anchor="middle" class="boxhead">flask-app-svc</text>
+<text x="466" y="578" text-anchor="middle" class="small">ClusterIP</text>
+<path d="M466 589 V606" class="devline" marker-end="url(#arrowDev)"/>
+<rect x="326" y="610" width="280" height="64" rx="10" fill="#d9f0e4" stroke="#26845b" stroke-width="2"/>
+<text x="466" y="636" text-anchor="middle" class="boxhead">Flask Deployment</text>
+<text x="466" y="658" text-anchor="middle" font-size="15" font-weight="700" class="dev">HPA-controlled • 1–3 replicas</text>
+<rect x="623" y="605" width="127" height="74" rx="10" fill="#ffffff" stroke="#26845b" stroke-width="2"/>
+<text x="686" y="630" text-anchor="middle" class="boxhead dev">HPA</text>
+<text x="686" y="652" text-anchor="middle" class="small">CPU 70%</text>
+<text x="686" y="669" text-anchor="middle" class="tiny">min 1 • max 3</text>
+<path d="M623 642 H608" class="devline" marker-end="url(#arrowDev)"/>
+<path d="M466 675 V690" class="devline" marker-end="url(#arrowDev)"/>
+<rect x="326" y="694" width="280" height="38" rx="9" fill="#ffffff" stroke="#26845b"/>
+<text x="466" y="719" text-anchor="middle" font-size="16" font-weight="700">postgres-svc • ClusterIP</text>
+<path d="M466 733 V747" class="devline" marker-end="url(#arrowDev)"/>
+<rect x="82" y="746" width="250" height="34" rx="8" fill="#ffffff" stroke="#26845b"/>
+<text x="207" y="769" text-anchor="middle" font-size="15" font-weight="700">PostgreSQL • 1 replica</text>
+<rect x="350" y="746" width="256" height="34" rx="8" fill="#ffffff" stroke="#26845b"/>
+<text x="478" y="769" text-anchor="middle" font-size="15" font-weight="700">postgres-pvc • kind local</text>
+<path d="M333 763 H348" class="devline" marker-end="url(#arrowDev)"/>
+<path d="M282 581 H310 V645 H324" class="devline" marker-end="url(#arrowDev)"/>
+
+<!-- Prod namespace -->
+<rect x="824" y="425" width="720" height="365" rx="18" fill="#edf4fc" stroke="#b6cbe8" stroke-width="2"/>
+<text x="850" y="463" class="section prod">PROD NAMESPACE</text>
+<rect x="1338" y="442" width="180" height="34" rx="10" fill="#d9e7f8" stroke="#b6cbe8"/>
+<text x="1428" y="464" text-anchor="middle" font-size="15" font-weight="700" class="prod">Helm: flask-prod v0.3.0</text>
+<rect x="850" y="482" width="668" height="36" rx="9" fill="#ffffff" stroke="#b6cbe8"/>
+<text x="1184" y="506" text-anchor="middle" font-size="16" font-weight="700" class="prod">flask.k8s-capstone.local</text>
+
+<rect x="850" y="535" width="200" height="92" rx="11" fill="#ffffff" stroke="#9fb7d7"/>
+<text x="866" y="559" font-size="16" font-weight="700">CONFIG / IDENTITY</text>
+<text x="866" y="584" class="body">ConfigMap • Secret</text>
+<text x="866" y="607" class="small">ServiceAccount token mount off</text>
+
+<rect x="1094" y="535" width="280" height="53" rx="10" fill="#ffffff" stroke="#3269b1" stroke-width="2"/>
+<text x="1234" y="558" text-anchor="middle" class="boxhead">flask-app-svc</text>
+<text x="1234" y="578" text-anchor="middle" class="small">ClusterIP</text>
+<path d="M1234 589 V606" class="prodline" marker-end="url(#arrowProd)"/>
+<rect x="1094" y="610" width="280" height="64" rx="10" fill="#dce9f8" stroke="#3269b1" stroke-width="2"/>
+<text x="1234" y="636" text-anchor="middle" class="boxhead">Flask Deployment</text>
+<text x="1234" y="658" text-anchor="middle" font-size="15" font-weight="700" class="prod">Fixed 3 replicas • No HPA</text>
+<path d="M1234 675 V690" class="prodline" marker-end="url(#arrowProd)"/>
+<rect x="1094" y="694" width="280" height="38" rx="9" fill="#ffffff" stroke="#3269b1"/>
+<text x="1234" y="719" text-anchor="middle" font-size="16" font-weight="700">postgres-svc • ClusterIP</text>
+<path d="M1234 733 V747" class="prodline" marker-end="url(#arrowProd)"/>
+<rect x="850" y="746" width="250" height="34" rx="8" fill="#ffffff" stroke="#3269b1"/>
+<text x="975" y="769" text-anchor="middle" font-size="15" font-weight="700">PostgreSQL • 1 replica</text>
+<rect x="1118" y="746" width="256" height="34" rx="8" fill="#ffffff" stroke="#3269b1"/>
+<text x="1246" y="769" text-anchor="middle" font-size="15" font-weight="700">postgres-pvc • kind local</text>
+<path d="M1101 763 H1116" class="prodline" marker-end="url(#arrowProd)"/>
+<path d="M1050 581 H1078 V645 H1092" class="prodline" marker-end="url(#arrowProd)"/>
+
+<!-- Bottom evidence panels -->
+<rect x="36" y="846" width="490" height="278" rx="16" fill="#ffffff" stroke="#d5dfe9" stroke-width="2"/>
+<path d="M52 846 H510 Q526 846 526 862 V890 H36 V862 Q36 846 52 846Z" fill="#eef7f1"/>
+<text x="58" y="877" font-size="21" font-weight="700" class="dev">VERIFIED OUTCOMES</text>
+<text x="58" y="922" class="body">• Controlled HPA validation: 1 → 3 Ready replicas</text>
+<text x="78" y="946" class="body">under load; eventually returned to 1 after removal</text>
+<text x="58" y="981" class="body">• Target-reference failure and recovery tested</text>
+<text x="58" y="1016" class="body">• Ingress / TLS routing and certificate checks</text>
+<text x="58" y="1051" class="body">• Helm lifecycle and PVC identity preservation</text>
+<text x="58" y="1086" class="body" fill="#9a6416">• Exact natural 3 → 2 → 1 transition not established</text>
+
+<rect x="555" y="846" width="490" height="278" rx="16" fill="#ffffff" stroke="#d5dfe9" stroke-width="2"/>
+<path d="M571 846 H1029 Q1045 846 1045 862 V890 H555 V862 Q555 846 571 846Z" fill="#fff6e8"/>
+<text x="577" y="877" font-size="21" font-weight="700" fill="#a36a12">TESTED FAILURE DRILLS</text>
+<text x="577" y="922" class="body">• ConfigMap / configuration failure</text>
+<text x="577" y="957" class="body">• Service selector / routing failure</text>
+<text x="577" y="992" class="body">• PostgreSQL dependency / authentication</text>
+<text x="577" y="1027" class="body">• Readiness endpoint / probe sensitivity</text>
+<text x="577" y="1062" class="body">• Ingress / TLS and Helm rollback</text>
+
+<rect x="1074" y="846" width="490" height="278" rx="16" fill="#ffffff" stroke="#d5dfe9" stroke-width="2"/>
+<path d="M1090 846 H1548 Q1564 846 1564 862 V890 H1074 V862 Q1074 846 1090 846Z" fill="#edf4fc"/>
+<text x="1096" y="877" font-size="21" font-weight="700" class="prod">SCOPE &amp; LIMITATIONS</text>
+<text x="1096" y="922" class="body">• Local kind learning / demo; not production</text>
+<text x="1096" y="957" class="body">• PostgreSQL: one replica each; no DB HA</text>
+<text x="1096" y="992" class="body">• No tested backup / disaster recovery</text>
+<text x="1096" y="1027" class="body">• NetworkPolicy enforcement unverified</text>
+<text x="1096" y="1062" class="body">• Next: secrets, backup/restore, EKS, metrics</text>
+
+<text x="56" y="1145" font-size="14" fill="#6b7b8e">Architecture and verification reflect documented local-cluster evidence. This is not a production architecture.</text>
+</svg>

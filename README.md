@@ -4,7 +4,7 @@ A hands-on Kubernetes/DevOps learning project deploying a Flask application with
 
 **Project status:** Demonstration / learning project. **Not production-deployed.**
 
-![Kubernetes Flask + PostgreSQL Architecture](docs/k8s-flask-postgres-architecture.png)
+![Kubernetes Flask + PostgreSQL Architecture](docs/k8s-flask-postgres-architecture.svg)
 
 ---
 
