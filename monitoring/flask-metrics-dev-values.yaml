@@ -1,0 +1,12 @@
+image:
+  repository: flask-docker-app
+  tag: metrics-2b44b86
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: "25m"
+    memory: "64Mi"
+  limits:
+    cpu: "100m"
+    memory: "128Mi"

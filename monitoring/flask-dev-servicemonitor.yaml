@@ -1,0 +1,19 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: flask-dev
+  namespace: monitoring
+  labels:
+    release: kps
+spec:
+  namespaceSelector:
+    matchNames:
+      - dev
+  selector:
+    matchLabels:
+      app: flask-app
+  endpoints:
+    - targetPort: 5000
+      path: /metrics
+      interval: 30s
+      scrapeTimeout: 10s

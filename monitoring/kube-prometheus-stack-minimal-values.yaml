@@ -1,0 +1,41 @@
+# PROVISIONAL: not yet linted or rendered
+crds: {enabled: true}
+defaultRules: {create: false}
+kubeControllerManager: {enabled: false}
+kubeScheduler: {enabled: false}
+kubeEtcd: {enabled: false}
+kubeProxy: {enabled: false}
+coreDns: {enabled: false}
+kubeApiServer: {enabled: false}
+kubelet: {enabled: true}
+kubeStateMetrics: {enabled: false}
+nodeExporter: {enabled: false}
+prometheusOperator:
+  resources: {requests: {cpu: 10m, memory: 48Mi}, limits: {cpu: 100m, memory: 128Mi}}
+  admissionWebhooks:
+    patch:
+      resources: {requests: {cpu: 5m, memory: 32Mi}, limits: {cpu: 50m, memory: 64Mi}}
+  prometheusConfigReloader:
+    resources: {requests: {cpu: 5m, memory: 16Mi}, limits: {cpu: 20m, memory: 48Mi}}
+prometheus:
+  prometheusSpec:
+    replicas: 1
+    retention: 3d
+    retentionSize: 1GB
+    resources: {requests: {cpu: 50m, memory: 200Mi}, limits: {cpu: 500m, memory: 512Mi}}
+alertmanager:
+  alertmanagerSpec:
+    replicas: 1
+    resources: {requests: {cpu: 5m, memory: 24Mi}, limits: {cpu: 50m, memory: 64Mi}}
+grafana:
+  defaultDashboardsEnabled: false
+  # subchart keys below: UNVERIFIED until helm show values of the grafana dependency
+  resources: {requests: {cpu: 25m, memory: 256Mi}, limits: {cpu: 250m, memory: 512Mi}}
+  persistence: {enabled: false}
+  testFramework: {enabled: false}
+  sidecar:
+    resources: {requests: {cpu: 5m, memory: 128Mi}, limits: {cpu: 50m, memory: 256Mi}}
+    dashboards:
+      searchNamespace: monitoring
+    datasources:
+      searchNamespace: monitoring
