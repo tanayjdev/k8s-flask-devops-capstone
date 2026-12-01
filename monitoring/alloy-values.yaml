@@ -1,0 +1,44 @@
+controller:
+  type: deployment
+  replicas: 1
+
+rbac:
+  create: true
+  namespaces:
+    - dev
+
+  rules:
+    - apiGroups: [""]
+      resources:
+        - pods
+        - pods/log
+      verbs:
+        - get
+        - list
+        - watch
+
+  clusterRules: []
+
+serviceAccount:
+  create: true
+
+alloy:
+  configMap:
+    create: true
+    content: ""
+
+  enableReporting: false
+
+  clustering:
+    enabled: false
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 128Mi
+
+configReloader:
+  enabled: false

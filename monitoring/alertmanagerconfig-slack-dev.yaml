@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1alpha1
+kind: AlertmanagerConfig
+metadata:
+  name: slack-dev-alerts
+  namespace: dev
+spec:
+  route:
+    receiver: slack-dev-test
+    groupBy:
+      - alertname
+      - namespace
+    groupWait: 10s
+    groupInterval: 30s
+    repeatInterval: 1h
+    matchers:
+      - name: alertname
+        matchType: "="
+        value: DevSlackDeliveryTest
+  receivers:
+    - name: slack-dev-test
+      slackConfigs:
+        - apiURL:
+            name: slack-webhook
+            key: url
+          sendResolved: true
+          title: '{{ .Status | toUpper }}: {{ .CommonLabels.alertname }}'
+          text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'

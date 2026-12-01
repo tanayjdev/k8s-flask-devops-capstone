@@ -1,0 +1,22 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: slack-delivery-test
+  namespace: dev
+  labels:
+    release: kps
+spec:
+  groups:
+    - name: dev.slack.delivery
+      interval: 30s
+      rules:
+        - alert: DevSlackDeliveryTest
+          expr: 'vector(0) > 1'
+          for: 30s
+          labels:
+            namespace: dev
+            environment: dev
+            severity: info
+          annotations:
+            summary: "Controlled Slack notification test from the dev environment"
+            description: "Synthetic test alert. No application or database failure was introduced."
