@@ -1,6 +1,6 @@
 # flask-devops-app — Kubernetes Deployment & DevOps Capstone
 
-A hands-on Kubernetes/DevOps learning project deploying a Flask application with PostgreSQL in a local `kind` cluster. The repository documents deployment, Helm lifecycle management, storage preservation, ingress/TLS, autoscaling, controlled failure engineering, diagnosis, recovery, and reproducibility.
+A hands-on Kubernetes/DevOps learning project deploying a Flask application with PostgreSQL in a local `kind` cluster. The repository documents deployment, Helm lifecycle management, storage preservation, ingress/TLS, autoscaling, observability (Prometheus, Grafana, Loki, Grafana Alloy, Alertmanager), controlled failure engineering, diagnosis, recovery, and reproducibility.
 
 **Project status:** Demonstration / learning project. **Not production-deployed.**
 
@@ -52,6 +52,7 @@ Work documented in the repository includes:
 - Dev/Prod namespace isolation.
 - Traefik Ingress, host/path routing, and TLS.
 - Metrics-server prerequisites and Helm-managed CPU-based Horizontal Pod Autoscaling.
+- Dev-scoped metrics, centralized logging, and alert notification verification (Prometheus, Grafana, Loki, Grafana Alloy, and Alertmanager).
 - Controlled failures, evidence-based diagnosis, recovery, and data-preservation checks.
 - Reproducibility and documented verification procedures.
 
@@ -471,6 +472,7 @@ Supporting records:
 - [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md)
 - [`docs/reproduction.md`](docs/reproduction.md)
 - [`docs/hpa-controlled-validation.md`](docs/hpa-controlled-validation.md)
+- [`monitoring/evidence/november-closeout.md`](monitoring/evidence/november-closeout.md)
 
 Evidence is time-specific. The current state of a cluster can change after a verification record is created.
 
@@ -555,4 +557,4 @@ The tree above is an overview of the principal project areas, not an exhaustive 
 
 **Demonstration / learning project. NOT production-deployed.**
 
-The project demonstrates practical Kubernetes and DevOps workflows, controlled failure engineering, Helm lifecycle operations, ingress/TLS configuration, storage-preservation checks, and verified Dev HPA behavior in a local environment. Its documented successes and limitations are intentionally evidence-based.
+The project demonstrates practical Kubernetes and DevOps workflows, controlled failure engineering, Helm lifecycle operations, ingress/TLS configuration, storage-preservation checks, verified Dev HPA behavior, and dev-scoped observability/alerting in a local environment. Its documented successes and limitations are intentionally evidence-based.
