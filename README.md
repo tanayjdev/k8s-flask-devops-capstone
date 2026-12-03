@@ -53,6 +53,7 @@ Work documented in the repository includes:
 - Traefik Ingress, host/path routing, and TLS.
 - Metrics-server prerequisites and Helm-managed CPU-based Horizontal Pod Autoscaling.
 - Dev-scoped metrics, centralized logging, and alert notification verification (Prometheus, Grafana, Loki, Grafana Alloy, and Alertmanager).
+- Dev-scoped metrics, centralized logging, and alert notification verification (Prometheus, Grafana, Loki, Grafana Alloy, and Alertmanager).
 - Controlled failures, evidence-based diagnosis, recovery, and data-preservation checks.
 - Reproducibility and documented verification procedures.
 
@@ -472,6 +473,7 @@ Supporting records:
 - [`docs/kubernetes-troubleshooting.md`](docs/kubernetes-troubleshooting.md)
 - [`docs/reproduction.md`](docs/reproduction.md)
 - [`docs/hpa-controlled-validation.md`](docs/hpa-controlled-validation.md)
+- [`monitoring/evidence/november-closeout.md`](monitoring/evidence/november-closeout.md)
 - [`monitoring/evidence/november-closeout.md`](monitoring/evidence/november-closeout.md)
 
 Evidence is time-specific. The current state of a cluster can change after a verification record is created.
