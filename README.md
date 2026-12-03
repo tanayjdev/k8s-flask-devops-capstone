@@ -18,6 +18,7 @@ A hands-on Kubernetes/DevOps learning project deploying a Flask application with
 - [Technology Stack](#technology-stack)
 - [Helm](#helm)
 - [Autoscaling](#autoscaling)
+- [Observability and Alerting](#observability-and-alerting)
 - [Ingress and TLS](#ingress-and-tls)
 - [Resource Configuration](#resource-configuration)
 - [Application Configuration and Secrets](#application-configuration-and-secrets)
@@ -135,6 +136,10 @@ The project verifies separation and resource state within its local `kind` envir
 - PostgreSQL
 - Kubernetes Deployments, Services, ConfigMaps, Secrets, ServiceAccounts, PVCs, and probes
 - Metrics Server and `autoscaling/v2` HorizontalPodAutoscaler
+- Prometheus (`kube-prometheus-stack`), ServiceMonitor, and PromQL
+- Grafana (versioned 6-panel observability dashboard export)
+- Loki (single-replica Monolithic), Grafana Alloy (namespace-scoped log collection), and LogQL
+- Alertmanager (Slack notification state-transition testing)
 - Traefik Ingress Controller
 - TLS certificates stored as Kubernetes TLS Secrets
 - Docker container images
@@ -228,6 +233,37 @@ The controlled HPA validation verified:
 The available evidence does **not** establish the exact natural intermediate `3 → 2 → 1` transition. This README does not claim that sequence.
 
 Prod has no HPA and retains its fixed replica configuration.
+
+---
+
+## Observability and Alerting
+
+A development Kubernetes observability lab for the Dev Flask workload, combining **Prometheus, Grafana, Loki, Grafana Alloy, and Alertmanager**.
+
+### Metrics and Dashboards (Prometheus + Grafana)
+
+- **Prometheus:** Configured a `ServiceMonitor` (`flask-dev`, `release=kps`) targeting the Dev Flask Service on port `5000` (`/metrics`, excluded from self-instrumentation) and verified that the scrape target was `UP`.
+- **PromQL:** Queried application request metrics (`sum(rate(flask_http_request_total[5m]))`) and observed a point-in-time sample rate of approximately `0.3 requests/sec` during verification (not a load-test benchmark).
+- **Grafana:** Exported a versioned dashboard JSON ([`monitoring/evidence/flask-dev-observability-dashboard.json`](monitoring/evidence/flask-dev-observability-dashboard.json)) containing six panels (request rate, HTTP status distribution, route-level rate, P95 latency by route, CPU, and memory).
+
+### Centralized Logging (Grafana Alloy + Loki)
+
+- **Grafana Alloy:** Configured log discovery and collection scoped to the `dev` namespace (`app=flask-app`) and forwarded streams to Loki.
+- **Loki:** Deployed single-replica Monolithic Loki with local filesystem storage and 24-hour retention.
+- **LogQL:** Verified queries (`{environment="dev",job="flask-dev"}` and `{namespace="dev",app="flask-app"}`) returning recent Flask application log streams.
+
+### Alerting, Recovery, and AWS Inventory
+
+- **Alertmanager:** Verified controlled alert notification state transitions (`FIRING` and `RESOLVED`) delivered to Slack.
+- **Dev Service Recovery:** Performed a separate dev-only Service selector mismatch and recovery check, confirming endpoint restoration after fixing the selector.
+- **AWS Read-Only Inventory:** Executed a read-only inventory of candidate idle resources without modifying AWS resources or calculating unverified cost savings.
+
+### Observability Evidence
+
+- [`monitoring/evidence/november-closeout.md`](monitoring/evidence/november-closeout.md)
+- [`monitoring/evidence/stage1-acceptance.md`](monitoring/evidence/stage1-acceptance.md)
+- [`monitoring/evidence/stage2-acceptance.md`](monitoring/evidence/stage2-acceptance.md)
+- [`monitoring/evidence/flask-dev-observability-dashboard.json`](monitoring/evidence/flask-dev-observability-dashboard.json)
 
 ---
 
@@ -451,6 +487,9 @@ Evidence is time-specific. The current state of a cluster can change after a ver
 - The bounded HPA exercise is a controlled lab validation, not a representative production-capacity benchmark; production throughput and capacity have not been established.
 - Dev HPA behavior has been controlled-tested; the exact natural intermediate `3 → 2 → 1` sequence is not established by the available evidence.
 - Prod has no HPA.
+- Loki runs as a single replica with local ephemeral filesystem storage; log data is not durable.
+- Lab root disk headroom during observability verification was 4.4 GiB (below the preferred 8 GiB threshold) and is recorded as a documented capacity exception.
+- Controlled Slack alert tests verify notification state transitions, not production incident detection.
 - NetworkPolicy enforcement is unverified and deferred.
 - Image signing, provenance, and a production supply-chain security workflow are not implemented.
 - Local ingress/TLS tests do not establish public exposure, automated certificate renewal, or production edge security.
@@ -501,6 +540,8 @@ These are potential future extensions, not completed project features:
 │       ├── values-prod.yaml
 │       └── templates/
 ├── manifests/
+├── monitoring/
+│   └── evidence/
 ├── scripts/
 │   └── validate_helm_render.py
 └── README.md
