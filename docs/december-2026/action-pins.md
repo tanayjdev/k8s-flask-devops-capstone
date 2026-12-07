@@ -46,3 +46,4 @@ Inside `aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25` (`v0
 | Action | Pinned SHA (40) | Release | Published | Release source | Commit source | Browser check |
 |--------|-----------------|---------|-----------|----------------|---------------|---------------|
 | actions/setup-python | `6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` | v7.1.0 | 2026-10-22 | https://github.com/actions/setup-python/releases/tag/v7.1.0 | https://github.com/actions/setup-python/commit/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 | YES 2026-12-07 |
+| azure/setup-helm | `2f5e7bc67f1f9972ab16657bb795f36d8f04de0e` | v5.1.0 | 2026-11-09 | https://github.com/Azure/setup-helm/releases/tag/v5.1.0 | https://github.com/Azure/setup-helm/commit/2f5e7bc67f1f9972ab16657bb795f36d8f04de0e | YES 2026-12-07 (verified on official release branch) |
