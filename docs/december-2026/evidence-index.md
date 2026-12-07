@@ -6,7 +6,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 |----|-----|----------|------|-----------|--------|
 | E01 | 1  | Baseline report + execution log | docs/december-2026/execution-log.md | yes | CAPTURED |
 | E02 | 2  | CI design | docs/december-2026/ci-design.md | n/a | CAPTURED |
-| E03 | 3  | OSS week 1 notes | docs/december-2026/oss-week-1.md | n/a | PLANNED |
+| E03 | 3  | OSS week 1 notes | docs/december-2026/oss-week-1.md | n/a | CAPTURED |
 | E04 | 4  | Action pins | docs/december-2026/action-pins.md | n/a | PLANNED |
 | E05 | 6  | IAM trust policy (sanitized) | docs/december-2026/ | yes | PLANNED |
 | E06 | 8  | OIDC failure test | docs/december-2026/oidc-failure-test.md | yes | PLANNED |
@@ -19,3 +19,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E13 | 20 | Cosign verification | docs/december-2026/cosign-verification.md | yes | PLANNED |
 | E14 | 23 | End-to-end regression | docs/december-2026/end-to-end-regression.md | yes | PLANNED |
 | E15 | 24 | Evidence pack | docs/december-2026/evidence-pack/ | yes | PLANNED |
+| E16 | 3  | Workflow skeleton | .github/workflows/devsecops-ci.yml | n/a | CAPTURED |

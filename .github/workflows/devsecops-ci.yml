@@ -1,0 +1,48 @@
+# DevSecOps CI skeleton (Day 3). Structure only; stages are placeholders.
+# Design: docs/december-2026/ci-design.md
+# Day 4 pins actions to verified SHAs; Day 5 adds build + Trivy; Day 7 adds OIDC + ECR.
+
+name: devsecops-ci
+
+on:
+  push:
+  pull_request:
+
+# Default: no permissions. Each job grants only what it needs.
+permissions: {}
+
+jobs:
+  # Zone A: no cloud credentials, no id-token.
+  build-scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: S1 checkout (placeholder)
+        run: echo "S1 placeholder - pinned checkout added Day 4/5"
+      - name: S2 local build (placeholder)
+        run: echo "S2 placeholder - python:3.x-slim build added Day 5"
+      - name: S3 Trivy scan (placeholder)
+        run: echo "S3 placeholder - fail-closed Trivy added Day 5"
+      - name: H1 save and upload image (placeholder)
+        run: echo "H1 placeholder - handoff added Day 5/7"
+
+  # Zone B: the ONLY job allowed to mint an OIDC token.
+  publish:
+    needs: build-scan
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: H2 download, load, verify image ID (placeholder)
+        run: echo "H2 placeholder - added Day 7"
+      - name: S4 OIDC authentication (placeholder)
+        run: echo "S4 placeholder - AWS OIDC added Day 7"
+      - name: S5 ECR login (placeholder)
+        run: echo "S5 placeholder - added Day 7"
+      - name: S6 push sha tag (placeholder)
+        run: echo "S6 placeholder - only github.sha tag, added Day 7"
