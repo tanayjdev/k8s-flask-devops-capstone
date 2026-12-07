@@ -46,3 +46,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | Day | Date (UTC) | Status | Commit | Notes |
 |-----|------------|--------|--------|-------|
 | 1   | 2026-12-07T12:24Z | DONE  | f5c6d571a7988aed21e8b332945aebaf603877d2 | Baseline captured |
+| 2   | 2026-12-07T12:30Z | DONE  | b365a577c8cecc54dedfe174d1f98d15e9cc55c2 | CI design written (base commit shown) |

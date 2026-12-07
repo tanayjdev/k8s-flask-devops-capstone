@@ -5,7 +5,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | ID | Day | Artifact | Path | Sanitized | Status |
 |----|-----|----------|------|-----------|--------|
 | E01 | 1  | Baseline report + execution log | docs/december-2026/execution-log.md | yes | CAPTURED |
-| E02 | 2  | CI design | docs/december-2026/ci-design.md | n/a | PLANNED |
+| E02 | 2  | CI design | docs/december-2026/ci-design.md | n/a | CAPTURED |
 | E03 | 3  | OSS week 1 notes | docs/december-2026/oss-week-1.md | n/a | PLANNED |
 | E04 | 4  | Action pins | docs/december-2026/action-pins.md | n/a | PLANNED |
 | E05 | 6  | IAM trust policy (sanitized) | docs/december-2026/ | yes | PLANNED |
