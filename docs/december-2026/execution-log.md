@@ -1,0 +1,48 @@
+# December 2026 Execution Log
+
+Repository: github.com/tanayjdev/k8s-flask-devops-capstone
+Plan: LOCKED December 2026 DevSecOps checklist (Dec 1-31)
+
+## Day 1 - Baseline Report
+
+Logged at (UTC): 2026-12-07T12:24Z
+
+### Git
+- Branch: main
+- Baseline commit (full SHA): f5c6d571a7988aed21e8b332945aebaf603877d2
+- Working tree at baseline: clean (confirmed before creating these docs)
+
+### Docker
+- Docker server version: 28.5.1-1
+- Dockerfile path: NONE in this repo at baseline (exists in upstream app repo tanayjdev/flask-docker-app; will be imported on Day 5)
+- Current FROM line: N/A in this repo at baseline
+- python:3.x-slim already in use: no (no Dockerfile in this repo yet)
+- Non-root USER present: no (no Dockerfile in this repo yet)
+- Current K8s manifest image reference: tanayjain29/flask-devops-app:sha-a8f36ea
+- Baseline local image (NOT pushed): N/A (no Dockerfile at baseline)
+
+### GitHub Actions (pre-December state)
+- Workflow files: .github/workflows/helm-validation.yml
+- Triggers: push / pull_request (helm validation only)
+- Explicit permissions block: no
+- Mutable-tag or unverified uses: lines found: 3 (actions/checkout@v4, azure/setup-helm@v4, actions/setup-python@v5 in helm-validation.yml)
+- Static AWS key references found: no
+- Pushes to ECR today: no
+
+### AWS (sanitized)
+- Region: ap-south-1
+- ECR repository name: not yet created/verified (local IAM user tanay-boto3-user lacks ecr:DescribeRepositories; will create/verify before Day 7)
+- Account ID: <AWS_ACCOUNT_ID redacted>
+- Static credentials in CI: no
+
+### Findings carried forward
+- Import Flask app + Dockerfile (python:3.x-slim) from tanayjdev/flask-docker-app on Day 5
+- Pin mutable action tags in helm-validation.yml (checkout@v4, setup-helm@v4, setup-python@v5) alongside new workflow actions on Day 4
+- Add explicit permissions: {} block on Day 3 / Day 9
+- Create ECR repository and configure OIDC IAM role on Day 6
+
+## Daily Entries
+
+| Day | Date (UTC) | Status | Commit | Notes |
+|-----|------------|--------|--------|-------|
+| 1   | 2026-12-07T12:24Z | DONE  | f5c6d571a7988aed21e8b332945aebaf603877d2 | Baseline captured |

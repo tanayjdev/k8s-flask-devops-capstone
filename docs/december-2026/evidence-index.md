@@ -1,0 +1,21 @@
+# December 2026 Evidence Index
+
+Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no account IDs, tokens, or secret values.
+
+| ID | Day | Artifact | Path | Sanitized | Status |
+|----|-----|----------|------|-----------|--------|
+| E01 | 1  | Baseline report + execution log | docs/december-2026/execution-log.md | yes | CAPTURED |
+| E02 | 2  | CI design | docs/december-2026/ci-design.md | n/a | PLANNED |
+| E03 | 3  | OSS week 1 notes | docs/december-2026/oss-week-1.md | n/a | PLANNED |
+| E04 | 4  | Action pins | docs/december-2026/action-pins.md | n/a | PLANNED |
+| E05 | 6  | IAM trust policy (sanitized) | docs/december-2026/ | yes | PLANNED |
+| E06 | 8  | OIDC failure test | docs/december-2026/oidc-failure-test.md | yes | PLANNED |
+| E07 | 10 | Trivy no-push test | docs/december-2026/trivy-no-push-test.md | yes | PLANNED |
+| E08 | 11 | Vault setup | secrets/vault-setup.md | yes | PLANNED |
+| E09 | 14 | Vault runtime validation | docs/december-2026/vault-runtime-validation.md | yes | PLANNED |
+| E10 | 15 | Good-first-issue shortlist | docs/december-2026/good-first-issue-shortlist.md | n/a | PLANNED |
+| E11 | 17 | Must validation checklist | docs/december-2026/must-validation-checklist.md | yes | PLANNED |
+| E12 | 18 | SBOM + generation notes | docs/december-2026/sbom-generation.md | yes | PLANNED |
+| E13 | 20 | Cosign verification | docs/december-2026/cosign-verification.md | yes | PLANNED |
+| E14 | 23 | End-to-end regression | docs/december-2026/end-to-end-regression.md | yes | PLANNED |
+| E15 | 24 | Evidence pack | docs/december-2026/evidence-pack/ | yes | PLANNED |
