@@ -19,8 +19,10 @@ jobs:
     permissions:
       contents: read
     steps:
-      - name: S1 checkout (placeholder)
-        run: echo "S1 placeholder - pinned checkout added Day 4/5"
+      - name: S1 checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: S2 local build (placeholder)
         run: echo "S2 placeholder - python:3.x-slim build added Day 5"
       - name: S3 Trivy scan (placeholder)
