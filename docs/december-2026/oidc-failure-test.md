@@ -93,7 +93,7 @@ RESULT: 17 PASS / 0 FAIL
 16 success  Post S4 OIDC authentication (assume role, no static keys)
 17 success  Complete job
 ```
-- ECR digest for cbc5b532cb943285fc25b8a6fa5b69206803dd4e: 
+- ECR digest for cbc5b532cb943285fc25b8a6fa5b69206803dd4e: sha256:0dc3dbb6f3d4f154e79da3426551176b5a7acccc36a6d6fde7792101607a49ba
 - Exactly one tag on the image (the commit SHA)
 - Images in ECR after recovery: 2 (before the test: 1)
 
