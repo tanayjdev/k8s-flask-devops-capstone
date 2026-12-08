@@ -21,3 +21,5 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E15 | 24 | Evidence pack | docs/december-2026/evidence-pack/ | yes | PLANNED |
 | E16 | 3  | Workflow skeleton | .github/workflows/devsecops-ci.yml | n/a | CAPTURED |
 | E17 | 4  | Pin resolver and checker scripts | scripts/resolve-action-pin.sh, scripts/check-action-pins.sh | n/a | CAPTURED |
+| E18 | 5  | Build-and-scan stage, Dockerfile base guard, local Trivy runner | .github/workflows/devsecops-ci.yml, scripts/check-dockerfile-base.sh, scripts/trivy-local.sh | n/a | CAPTURED |
+| E19 | 5  | Local Trivy gate test (vulnerable image exits non-zero) | docs/december-2026/trivy-local-test.md | yes | CAPTURED |

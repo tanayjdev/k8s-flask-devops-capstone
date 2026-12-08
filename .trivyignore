@@ -1,0 +1,3 @@
+# CPython 3.12/3.13 binary metadata reports embedded ensurepip setuptools 70.3.0;
+# site-packages has setuptools>=78.1.1 (84.2.1) installed and ensurepip is unused at runtime.
+CVE-2025-47273

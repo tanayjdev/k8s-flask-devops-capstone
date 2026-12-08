@@ -18,17 +18,58 @@ jobs:
     timeout-minutes: 15
     permissions:
       contents: read
+    env:
+      IMAGE_NAME: flask-capstone
+      IMAGE_TAG: ${{ github.sha }}
+      DOCKERFILE: ./Dockerfile
+      BUILD_CONTEXT: .
     steps:
       - name: S1 checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: S2 local build (placeholder)
-        run: echo "S2 placeholder - python:3.x-slim build added Day 5"
-      - name: S3 Trivy scan (placeholder)
-        run: echo "S3 placeholder - fail-closed Trivy added Day 5"
-      - name: H1 save and upload image (placeholder)
-        run: echo "H1 placeholder - handoff added Day 5/7"
+      - name: S2a assert base image is python:3.x-slim
+        run: scripts/check-dockerfile-base.sh "${DOCKERFILE}"
+
+      - name: S2 local build and record image ID
+        run: |
+          set -euo pipefail
+          docker build --pull \
+            --file "${DOCKERFILE}" \
+            --tag "${IMAGE_NAME}:${IMAGE_TAG}" \
+            "${BUILD_CONTEXT}"
+          mkdir -p handoff
+          docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" --format '{{.Id}}' > handoff/image-id.txt
+          echo "built image ID: $(cat handoff/image-id.txt)"
+
+      - name: S3 Trivy scan (fail-closed, CRITICAL and HIGH)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+      - name: H1 verify image unchanged, then save
+        run: |
+          set -euo pipefail
+          current=$(docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" --format '{{.Id}}')
+          recorded=$(cat handoff/image-id.txt)
+          if [ "$current" != "$recorded" ]; then
+            echo "image ID changed between build and save"
+            exit 1
+          fi
+          docker save "${IMAGE_NAME}:${IMAGE_TAG}" --output handoff/image.tar
+          ls -l handoff
+
+      - name: H1 upload image artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: image-${{ github.sha }}
+          path: handoff/
+          retention-days: 1
+          if-no-files-found: error
 
   # Zone B: the ONLY job allowed to mint an OIDC token.
   publish:
