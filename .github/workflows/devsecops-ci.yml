@@ -80,12 +80,71 @@ jobs:
     permissions:
       id-token: write
       contents: read
+    env:
+      IMAGE_NAME: flask-capstone
+      IMAGE_TAG: ${{ github.sha }}
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
     steps:
-      - name: H2 download, load, verify image ID (placeholder)
-        run: echo "H2 placeholder - added Day 7"
-      - name: S4 OIDC authentication (placeholder)
-        run: echo "S4 placeholder - AWS OIDC added Day 7"
-      - name: S5 ECR login (placeholder)
-        run: echo "S5 placeholder - added Day 7"
-      - name: S6 push sha tag (placeholder)
-        run: echo "S6 placeholder - only github.sha tag, added Day 7"
+      - name: H2a download image artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-${{ github.sha }}
+          path: handoff
+
+      - name: H2b load image and verify it is the scanned image
+        run: |
+          set -euo pipefail
+          docker load --input handoff/image.tar
+          recorded=$(cat handoff/image-id.txt)
+          loaded=$(docker image inspect "${IMAGE_NAME}:${IMAGE_TAG}" --format '{{.Id}}')
+          if [ "$loaded" != "$recorded" ]; then
+            echo "image ID mismatch: refusing to continue before any AWS call"
+            exit 1
+          fi
+          echo "image ID verified: ${loaded}"
+
+      - name: S4a assert required configuration is present
+        env:
+          ROLE_ARN: ${{ secrets.ECR_PUSH_ROLE_ARN }}
+        run: |
+          set -euo pipefail
+          [ -n "${ROLE_ARN}" ] || { echo "secret ECR_PUSH_ROLE_ARN is empty"; exit 1; }
+          [ -n "${AWS_REGION}" ] || { echo "variable AWS_REGION is empty"; exit 1; }
+          [ -n "${ECR_REPOSITORY}" ] || { echo "variable ECR_REPOSITORY is empty"; exit 1; }
+
+      - name: S4 OIDC authentication (assume role, no static keys)
+        uses: aws-actions/configure-aws-credentials@e1253824e5c10ff9df46874f81ed3ec929e19cfd # v6.3.0
+        with:
+          role-to-assume: ${{ secrets.ECR_PUSH_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+          audience: sts.amazonaws.com
+          role-session-name: gha-${{ github.run_id }}
+          role-duration-seconds: 900
+
+      - name: S4b confirm the assumed role name (no account ID printed)
+        run: |
+          set -euo pipefail
+          aws sts get-caller-identity --query Arn --output text | sed 's#.*assumed-role/##; s#/.*##'
+
+      - name: S5 ECR login
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
+
+      - name: S6 tag and push (commit SHA tag only)
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+        run: |
+          set -euo pipefail
+          [[ "${IMAGE_TAG}" =~ ^[0-9a-f]{40}$ ]] || { echo "tag is not a 40-char commit SHA"; exit 1; }
+          remote="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${remote}"
+          docker push "${remote}"
+          digest=$(docker image inspect "${remote}" --format '{{index .RepoDigests 0}}' 2>/dev/null | sed 's/.*@//' || true)
+          echo "pushed tag: ${IMAGE_TAG}"
+          echo "pushed digest: ${digest:-unavailable}"
+          {
+            echo "### ECR push"
+            echo "- tag: ${IMAGE_TAG}"
+            echo "- digest: ${digest:-unavailable}"
+          } >> "${GITHUB_STEP_SUMMARY}"
