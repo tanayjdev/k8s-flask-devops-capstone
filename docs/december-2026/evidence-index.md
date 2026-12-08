@@ -9,7 +9,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E03 | 3  | OSS week 1 notes | docs/december-2026/oss-week-1.md | n/a | CAPTURED |
 | E04 | 4  | Action pins | docs/december-2026/action-pins.md | n/a | CAPTURED |
 | E05 | 6  | IAM trust policy (sanitized) | docs/december-2026/iam-oidc-trust.md | yes | CAPTURED |
-| E06 | 8  | OIDC failure test | docs/december-2026/oidc-failure-test.md | yes | PLANNED |
+| E06 | 8  | OIDC failure test (sub mismatch, diagnosis, recovery) | docs/december-2026/oidc-failure-test.md | yes | CAPTURED |
 | E07 | 10 | Trivy no-push test | docs/december-2026/trivy-no-push-test.md | yes | PLANNED |
 | E08 | 11 | Vault setup | secrets/vault-setup.md | yes | PLANNED |
 | E09 | 14 | Vault runtime validation | docs/december-2026/vault-runtime-validation.md | yes | PLANNED |
@@ -25,3 +25,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E19 | 5  | Local Trivy gate test (vulnerable image exits non-zero) | docs/december-2026/trivy-local-test.md | yes | CAPTURED |
 | E20 | 6  | Sanitized IAM JSON and live-role verifier | docs/december-2026/iam/, scripts/verify-oidc-trust.sh | yes | CAPTURED |
 | E21 | 7  | First gated ECR push (sha tag, OIDC, immutable repo) | docs/december-2026/ecr-push-evidence.md | yes | CAPTURED |
+| E22 | 8  | Guarded trust helper | scripts/oidc-set-trust-sub.sh | n/a | CAPTURED |
