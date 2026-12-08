@@ -24,3 +24,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E18 | 5  | Build-and-scan stage, Dockerfile base guard, local Trivy runner | .github/workflows/devsecops-ci.yml, scripts/check-dockerfile-base.sh, scripts/trivy-local.sh | n/a | CAPTURED |
 | E19 | 5  | Local Trivy gate test (vulnerable image exits non-zero) | docs/december-2026/trivy-local-test.md | yes | CAPTURED |
 | E20 | 6  | Sanitized IAM JSON and live-role verifier | docs/december-2026/iam/, scripts/verify-oidc-trust.sh | yes | CAPTURED |
+| E21 | 7  | First gated ECR push (sha tag, OIDC, immutable repo) | docs/december-2026/ecr-push-evidence.md | yes | CAPTURED |
