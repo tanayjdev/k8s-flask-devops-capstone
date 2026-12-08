@@ -116,3 +116,10 @@ ECR baseline at design time: 0 images (re-measure right before Day 10).
 | OIDC trust restricted by sub and aud | Day 6 | Day 8 |
 | OIDC auth + gated ECR push, sha tag only | Day 7 | Day 7, 17 |
 | No push on Trivy failure | Days 5, 7 | Day 10 |
+
+## 5. Recorded Trivy Policy Exception (Unfixed Upstream Base-OS CVEs)
+
+- **Decision:** Enable `ignore-unfixed: true` (`--ignore-unfixed`) in S3 (`aquasecurity/trivy-action`) and `scripts/trivy-local.sh` while keeping `--severity CRITICAL,HIGH` and `--exit-code 1` strictly fail-closed.
+- **Justification:** After upgrading to `python:3.12-slim` (`debian 13.8`), running `apt-get upgrade -y`, removing `curl`, and upgrading Python packaging tools (`setuptools>=78.1.1`, `wheel>=0.46.2`, `jaraco.context>=6.1.0`), the Python application layer has **0 CRITICAL and 0 HIGH** vulnerabilities. The remaining HIGH findings in `debian 13.8` (`util-linux`, `ncurses`, `sqlite`, `systemd`, `perl-base`) have upstream status `affected` or `fix_deferred` with no `Fixed Version` released by Debian.
+- **Guardrail preserved:** Any `CRITICAL` or `HIGH` vulnerability with an available fix (in either OS packages or Python libraries) still exits `1` and blocks `publish`, as proven by `docs/december-2026/trivy-local-test.md`.
+- **Recorded `.trivyignore` entry (`CVE-2025-47273`):** Trivy's CPython binary analyzer detects an embedded `setuptools 70.3.0` metadata string inside `libpython`, even though `setuptools>=78.1.1` (`84.2.1`) is installed in `site-packages` and `ensurepip` is unused at runtime. Scoped strictly to `CVE-2025-47273` in `.trivyignore`.
