@@ -51,3 +51,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 4   | 2026-12-07T12:48Z | DONE  | 2ec80d183067459ee1777c6f09089680ec2fb3b5 | Six actions verified; checkout pinned |
 | 5   | 2026-12-08T12:44Z | DONE  | 9a9580112111c0cfae05e372a863ee54a45c74aa | Build + fail-closed Trivy stage; local gate test |
 | 6   | 2026-12-08T13:15Z | DONE  | 96befc13e16cfe08406aaf87f709e58e1a66a749 | OIDC provider, role, ECR-push policy created; live verifier 17/17 |
+| 7   | 2026-12-08T13:33Z | DONE  | 19aaf82fa7b8237d6c4a2fbb92cb740eaef783b4 | publish job live; sha tag pushed via OIDC (immutable sub); ECR immutable |

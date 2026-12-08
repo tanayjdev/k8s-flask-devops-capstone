@@ -5,7 +5,8 @@ set -uo pipefail
 : "${ROLE_NAME:?set ROLE_NAME}" "${ECR_REPO:?set ECR_REPO}"
 GH_REPO=${GH_REPO:-tanayjdev/k8s-flask-devops-capstone}
 HOST=token.actions.githubusercontent.com
-EXPECTED_SUB="repo:${GH_REPO}:ref:refs/heads/main"
+SUB_PREFIX=$(gh api "repos/${GH_REPO}/actions/oidc/customization/sub" --jq .sub_claim_prefix 2>/dev/null || echo "repo:${GH_REPO}")
+EXPECTED_SUB="${SUB_PREFIX}:ref:refs/heads/main"
 rc=0; npass=0; nfail=0
 pass() { echo "PASS  $1"; npass=$((npass+1)); }
 fail() { echo "FAIL  $1"; nfail=$((nfail+1)); rc=1; }
@@ -39,7 +40,7 @@ t "policy: all other statements scoped to the one repo" pj --arg r "$ECR_REPO" '
 echo "--- IAM policy simulation ---"
 role_arn=$(aws iam get-role --role-name "$ROLE_NAME" --query Role.Arn --output text)
 repo_arn=$(aws ecr describe-repositories --repository-names "$ECR_REPO" --query 'repositories[0].repositoryArn' --output text 2>/dev/null || true)
-if [ -z "$repo_arn" ]; then
+if [ -z "$repo_arn" ] || [ "$repo_arn" = "None" ]; then
   acct=$(aws sts get-caller-identity --query Account --output text)
   reg=$(aws configure get region || echo "ap-south-1")
   repo_arn="arn:aws:ecr:${reg}:${acct}:repository/${ECR_REPO}"

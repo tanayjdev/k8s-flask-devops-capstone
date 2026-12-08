@@ -11,7 +11,7 @@
       "Condition": {
         "StringEquals": {
           "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
-          "token.actions.githubusercontent.com:sub": "repo:tanayjdev/k8s-flask-devops-capstone:ref:refs/heads/main"
+          "token.actions.githubusercontent.com:sub": "repo:tanayjdev@162029870/k8s-flask-devops-capstone@1396133953:ref:refs/heads/main"
         }
       }
     }
