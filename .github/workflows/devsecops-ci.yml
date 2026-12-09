@@ -11,6 +11,11 @@ on:
 # Default: no permissions. Each job grants only what it needs.
 permissions: {}
 
+# Every run step uses bash with -eo pipefail, so a failing command on the left of a pipe fails the step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   # Zone A: no cloud credentials, no id-token.
   build-scan:
