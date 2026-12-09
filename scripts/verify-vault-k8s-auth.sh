@@ -95,7 +95,8 @@ unset GOOD CT
 
 echo "--- No static Vault credential in the repository ---"
 no_tokens_tracked() { ! git grep -Eq 'hv[sbr]\.[A-Za-z0-9_-]{20,}'; }
-no_token_in_app()   { ! git grep -Eiq 'VAULT_TOKEN|X-Vault-Token|vault_token' -- . ':!scripts' ':!docs' ':!secrets'; }
+no_token_in_app()   { ! git grep -Eiq 'VAULT_TOKEN|vault_token' -- . ':!scripts' ':!docs' ':!secrets' \
+                      && [ -z "$(git grep -il 'X-Vault-Token' -- . ':!scripts' ':!docs' ':!secrets' ':!*vault_secrets.py')" ]; }
 manifest_automount(){ grep -Eq '^automountServiceAccountToken: false' secrets/k8s/flask-namespace-sa.yaml; }
 no_secret_kind()    { ! grep -rEq '^kind: Secret' secrets/k8s/; }
 chk "no Vault token patterns in tracked files"                  no_tokens_tracked

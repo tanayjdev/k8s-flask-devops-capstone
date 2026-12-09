@@ -4,6 +4,17 @@ from flask import Flask
 
 app = Flask(__name__)
 
+# --- Vault runtime secrets (Day 13). Inactive unless VAULT_ADDR is set. ---
+from vault_secrets import VaultSecrets, setup_logging
+
+if os.environ.get("VAULT_ADDR"):
+    setup_logging(os.environ.get("VAULT_LOG_LEVEL", "INFO"))
+    vault_client = VaultSecrets.from_env()
+    if os.environ.get("VAULT_STATUS_ENDPOINT") == "true":
+        from vault_blueprint import make_vault_blueprint
+        app.register_blueprint(make_vault_blueprint(vault_client, os.environ["VAULT_SECRET_PATH"]))
+# --- end Vault block ---
+
 # database container ka hostname
 DB_HOST = os.environ.get("DB_HOST")
 DB_NAME = os.environ.get("DB_NAME")

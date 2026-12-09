@@ -30,3 +30,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E24 | 9  | OSS week 2 notes and CI hardening review | docs/december-2026/oss-week-2.md, docs/december-2026/ci-hardening-review.md | yes | CAPTURED |
 | E25 | 11 | Lab manifests and Vault lab verifier | secrets/kind-vault-lab.yaml, secrets/vault-values-dev.yaml, scripts/verify-vault-lab.sh | yes | CAPTURED |
 | E26 | 12 | Vault Kubernetes Auth config, policy, role and verifier | secrets/kubernetes-auth.md, secrets/vault/, secrets/k8s/, scripts/vault-k8s-auth-setup.sh, scripts/verify-vault-k8s-auth.sh | yes | CAPTURED |
+| E27 | 13 | Flask Vault runtime integration, lab Deployment, runtime verifier, README draft | secrets/README.md, secrets/k8s/flask-deployment.yaml, scripts/verify-vault-runtime.sh, tests/test_vault_secrets.py | yes | CAPTURED |
