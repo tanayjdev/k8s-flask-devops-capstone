@@ -27,3 +27,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E21 | 7  | First gated ECR push (sha tag, OIDC, immutable repo) | docs/december-2026/ecr-push-evidence.md | yes | CAPTURED |
 | E22 | 8  | Guarded trust helper | scripts/oidc-set-trust-sub.sh | n/a | CAPTURED |
 | E23 | 9  | Workflow audit script | scripts/audit-workflows.py | n/a | CAPTURED |
+| E24 | 9  | OSS week 2 notes and CI hardening review | docs/december-2026/oss-week-2.md, docs/december-2026/ci-hardening-review.md | yes | CAPTURED |
