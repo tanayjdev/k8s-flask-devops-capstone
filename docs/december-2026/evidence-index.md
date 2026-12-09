@@ -11,7 +11,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E05 | 6  | IAM trust policy (sanitized) | docs/december-2026/iam-oidc-trust.md | yes | CAPTURED |
 | E06 | 8  | OIDC failure test (sub mismatch, diagnosis, recovery) | docs/december-2026/oidc-failure-test.md | yes | CAPTURED |
 | E07 | 10 | Trivy fail-closed / no-push test (runs V and C, ECR digest diff) | docs/december-2026/trivy-no-push-test.md | yes | CAPTURED |
-| E08 | 11 | Vault setup | secrets/vault-setup.md | yes | PLANNED |
+| E08 | 11 | Vault lab setup (kind topology, dev-mode Vault, pinned versions) | secrets/vault-setup.md | yes | CAPTURED |
 | E09 | 14 | Vault runtime validation | docs/december-2026/vault-runtime-validation.md | yes | PLANNED |
 | E10 | 15 | Good-first-issue shortlist | docs/december-2026/good-first-issue-shortlist.md | n/a | PLANNED |
 | E11 | 17 | Must validation checklist | docs/december-2026/must-validation-checklist.md | yes | PLANNED |
@@ -28,3 +28,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E22 | 8  | Guarded trust helper | scripts/oidc-set-trust-sub.sh | n/a | CAPTURED |
 | E23 | 9  | Workflow audit script | scripts/audit-workflows.py | n/a | CAPTURED |
 | E24 | 9  | OSS week 2 notes and CI hardening review | docs/december-2026/oss-week-2.md, docs/december-2026/ci-hardening-review.md | yes | CAPTURED |
+| E25 | 11 | Lab manifests and Vault lab verifier | secrets/kind-vault-lab.yaml, secrets/vault-values-dev.yaml, scripts/verify-vault-lab.sh | yes | CAPTURED |
