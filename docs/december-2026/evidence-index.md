@@ -26,3 +26,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E20 | 6  | Sanitized IAM JSON and live-role verifier | docs/december-2026/iam/, scripts/verify-oidc-trust.sh | yes | CAPTURED |
 | E21 | 7  | First gated ECR push (sha tag, OIDC, immutable repo) | docs/december-2026/ecr-push-evidence.md | yes | CAPTURED |
 | E22 | 8  | Guarded trust helper | scripts/oidc-set-trust-sub.sh | n/a | CAPTURED |
+| E23 | 9  | Workflow audit script | scripts/audit-workflows.py | n/a | CAPTURED |
