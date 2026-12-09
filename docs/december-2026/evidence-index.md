@@ -10,7 +10,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E04 | 4  | Action pins | docs/december-2026/action-pins.md | n/a | CAPTURED |
 | E05 | 6  | IAM trust policy (sanitized) | docs/december-2026/iam-oidc-trust.md | yes | CAPTURED |
 | E06 | 8  | OIDC failure test (sub mismatch, diagnosis, recovery) | docs/december-2026/oidc-failure-test.md | yes | CAPTURED |
-| E07 | 10 | Trivy no-push test | docs/december-2026/trivy-no-push-test.md | yes | PLANNED |
+| E07 | 10 | Trivy fail-closed / no-push test (runs V and C, ECR digest diff) | docs/december-2026/trivy-no-push-test.md | yes | CAPTURED |
 | E08 | 11 | Vault setup | secrets/vault-setup.md | yes | PLANNED |
 | E09 | 14 | Vault runtime validation | docs/december-2026/vault-runtime-validation.md | yes | PLANNED |
 | E10 | 15 | Good-first-issue shortlist | docs/december-2026/good-first-issue-shortlist.md | n/a | PLANNED |

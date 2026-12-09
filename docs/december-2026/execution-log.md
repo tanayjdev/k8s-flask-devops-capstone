@@ -54,3 +54,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 7   | 2026-12-08T13:33Z | DONE  | 19aaf82fa7b8237d6c4a2fbb92cb740eaef783b4 | publish job live; sha tag pushed via OIDC (immutable sub); ECR immutable |
 | 8   | 2026-12-08T13:44Z | DONE  | cbc5b532cb943285fc25b8a6fa5b69206803dd4e | sub mismatch blocked OIDC, login, push; fixed; rerun pushed |
 | 9   | 2026-12-09T17:03Z | DONE  | e51450b0abf99e336e5102d22e2c7a99469ed2a5 | Workflows audited and hardened; legacy static-key paths clean; OSS session 2 |
+| 10  | 2026-12-09T17:13Z | DONE  | e3a3f4b61c7f9dc95b781f8985bbb1a2ff9c50ad | Vulnerable image failed Trivy; publish never started; ECR digest set unchanged; control run isolated the cause |
