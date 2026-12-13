@@ -14,3 +14,10 @@ Account ID: <AWS_ACCOUNT_ID redacted>. Vault parts are LAB only (dev-mode Vault 
 | H | healthy merge to main after trust is restored | both jobs succeed; S4, S5, S6 succeed; no account ID in the log; ECR gains exactly one image whose only tag is the merge commit |
 | R | ECR review | every pipeline-era image has one 40-hex tag, is explained by a successful publish run and is on main; none of the never-pushed commits has an image; digest set sequence: baseline, O same, V same, H plus one |
 | G | Must gates | every Must item has evidence; OSS session 4 is pending (Day 21) |
+
+## Restore record (before the healthy re-run)
+Trust restored (UTC): 2026-12-13T10:50Z
+```text
+RESULT: 17 PASS / 0 FAIL
+```
+The vulnerable-image test (V) finished before this commit; results are recorded below.
