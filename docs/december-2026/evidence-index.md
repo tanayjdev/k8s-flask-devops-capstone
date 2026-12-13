@@ -34,3 +34,5 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E28 | 14 | Validation script and client hardening | scripts/vault-validation-tests.sh, ./vault_secrets.py, tests/test_vault_secrets.py | yes | CAPTURED |
 | E29 | 15 | OSS week 3 notes | docs/december-2026/oss-week-3.md | n/a | CAPTURED |
 | E30 | 15 | Issue vetting script | scripts/vet-issue.sh | n/a | CAPTURED |
+| E31 | 16 | Integration test record (CI leg, Vault leg, bridge, hygiene scan) | docs/december-2026/integration-test-record.md | yes | CAPTURED |
+| E32 | 16 | Independent-leg runner with tripwires | scripts/integration-legs.sh | n/a | CAPTURED |
