@@ -189,20 +189,48 @@ RESULT: 10 PASS / 0 FAIL
 ## Must gate checklist (scripts/must-validation.sh)
 Statuses here mean evidence is present and re-checkable. Final PASS, PARTIAL or BLOCKED is recorded on Day 27 in exit-gate.md, which is intentionally unchanged today.
 ```text
-
+== G1 Actions pinned to verified 40-character SHAs
+PASS  1.1 every uses: line is a recorded 40-char SHA [OK: all uses: lines are SHA-pinned and recorded]
+PASS  1.2 action-pins.md: all rows recorded, browser checks done
+== G2 Local Docker build uses python:3.x-slim
+PASS  2.1 Dockerfile FROM lines are python:3.x-slim [OK: all FROM lines are python:3.x-slim]
+PASS  2.2 workflow asserts the base image before building
+== G3 Trivy fails closed on CRITICAL,HIGH before AWS and ECR
+PASS  3.1 workflow audit (exit-code 1, CRITICAL,HIGH, before upload and publish, no AWS in build-scan) [RESULT: 0 failing check(s) across 2 workflow file(s)]
+PASS  3.2 Day 5 local gate: vulnerable image exited non-zero
+PASS  3.3 Day 10 no-push test document complete
+== G4 AWS OIDC restricted by sub and aud; no static AWS keys
+PASS  4.1 live IAM trust: exact aud and sub, one repo, no wildcards [RESULT: 17 PASS / 0 FAIL]
+PASS  4.2 no static AWS credential names in workflows
+PASS  4.3 no AWS-style secrets in GitHub
+== G5 ECR push uses the immutable commit-SHA tag, only after the scan passes
+PASS  5.1 ECR repository tags are IMMUTABLE
+PASS  5.2 exactly one docker push in the workflow
+PASS  5.3 push guarded to a 40-char SHA tag
+PASS  5.4 publish needs build-scan
+PASS  5.5 no latest tag and no --all-tags
+PASS  5.6 ECR review: one tag each, explained by successful runs, on main, nothing for failed runs [RESULT: 9 PASS / 0 FAIL]
+== G6 OIDC mismatch test diagnosed, fixed, documented
+PASS  6.1 Day 8 document complete (diagnosis, fix, recovery)
+PASS  6.2 Day 17 re-run recorded
+== G7 Vulnerable-image test fails at Trivy and proves no ECR push
+PASS  7.1 Day 10 evidence includes ECR not-found and unchanged digest set
+PASS  7.2 Day 17 re-run recorded
+PASS  7.3 every never-pushed commit has no image in ECR (live)
+== G8 Vault in local kind with Kubernetes Auth retrieves a runtime secret without logging it
+PASS  8.1 Kubernetes Auth: role, policy, login enforcement (live) [RESULT: 33 PASS / 0 FAIL]
+PASS  8.2 runtime: app reads the secret; value absent from logs, env, spec, Git (live) [RESULT: 20 PASS / 0 FAIL]
+PASS  8.3 validation document complete, 30/30 recorded
+== G9 OSS sessions and good-first-issue shortlist
+PASS  9.1 OSS notes for sessions 1-3 complete
+PASS  9.2 shortlisted issue is open, unassigned, unlinked (live) [RESULT: 10 PASS / 1 WARN / 0 FAIL]
+INFO  oss-week-4.md not present: Session 4 is scheduled for Day 21 (gate 9 stays PARTIAL until then)
+== H Repository hygiene
+PASS  H.1 no credential-shaped strings in the current tree
+PASS  H.2 no credential-shaped strings in any history
+PASS  H.3 no 12-digit numbers in docs or secrets
+RESULT: 29 PASS / 0 FAIL
 ```
-
-| Gate | Requirement | Evidence documents | Status today |
-|------|-------------|--------------------|--------------|
-| G1 | Actions pinned to verified 40-char SHAs | action-pins.md, ci-hardening-review.md | evidence present |
-| G2 | Local build uses python:3.x-slim | trivy-local-test.md; guard in the workflow | evidence present |
-| G3 | Trivy fails closed before AWS and ECR | trivy-local-test.md, trivy-no-push-test.md, this document (V) | evidence present |
-| G4 | OIDC restricted by sub and aud; no static keys | iam-oidc-trust.md, ci-hardening-review.md | evidence present |
-| G5 | Immutable commit-SHA tag, push only after the scan | ecr-push-evidence.md, this document (H, ECR review) | evidence present |
-| G6 | OIDC mismatch diagnosed, fixed, documented | oidc-failure-test.md, this document (O) | evidence present |
-| G7 | Vulnerable image fails at Trivy, no ECR push | trivy-no-push-test.md, this document (V) | evidence present |
-| G8 | Vault in kind: Kubernetes Auth, runtime secret, no logging | secrets/vault-setup.md, secrets/kubernetes-auth.md, vault-runtime-validation.md, integration-test-record.md | evidence present |
-| G9 | Four OSS sessions and one shortlisted issue | oss-week-1.md, oss-week-2.md, oss-week-3.md, good-first-issue-shortlist.md | PARTIAL: 3 of 4 sessions; Session 4 is Day 21 |
 
 ## Integration legs re-run (Day 16 runner, tripwires active)
 ```text
