@@ -79,7 +79,7 @@ sub "8.2 runtime: app reads the secret; value absent from logs, env, spec, Git (
 chk "8.3 validation document complete, 30/30 recorded" vault_doc
 echo "== G9 OSS sessions and good-first-issue shortlist"
 chk "9.1 OSS notes for sessions 1-3 complete" oss_notes
-chk "9.2 shortlisted issue is open, unassigned, unlinked (live)" shortlist_live
+sub "9.2 shortlisted issue is open, unassigned, unlinked (live)" scripts/vet-issue.sh kubernetes-sigs/kind 4204
 [ -s "$D/oss-week-4.md" ] && info "oss-week-4.md present" || info "oss-week-4.md not present: Session 4 is scheduled for Day 21 (gate 9 stays PARTIAL until then)"
 echo "== H Repository hygiene"
 chk "H.1 no credential-shaped strings in the current tree" tree_clean
