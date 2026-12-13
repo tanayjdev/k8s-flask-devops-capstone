@@ -8,17 +8,19 @@ ok()   { echo "PASS  $1"; npass=$((npass+1)); }
 bad()  { echo "FAIL  $1"; nfail=$((nfail+1)); }
 info() { echo "INFO  $1"; }
 chk()  { local n=$1; shift; if "$@" >/dev/null 2>&1; then ok "$n"; else bad "$n"; fi; }
-sub()  { local n=$1 f rc line; shift; f="${OUT}-${n\%\% *}.txt"; "$@" >"$f" 2>&1; rc=$?
-         line=$(grep -E '^(RESULT\vert{}OK:)' "$f" | tail -1)
-         if [ "$rc" -eq 0 ]; then ok "$n${line:+ [$line]}"; else bad "$n${line:+ [$line]} (output:$f)"; fi; }
+sub()  { local n=$1 f rc line; shift; f="${OUT}-${n%% *}.txt"; "$@" >"$f" 2>&1; rc=$?
+         line=$(grep -E '^(RESULT|OK:)' "$f" | tail -1)
+         if [ "$rc" -eq 0 ]; then ok "$n${line:+ [$line]}"; else bad "$n${line:+ [$line]} (output: $f)"; fi; }
 complete() { [ -s "$1" ] && grep -q '^Status: COMPLETE' "$1" && ! grep -q '<FILL' "$1"; }
 
-ABSENT=$( { grep -oE "\b[0-9a-f]{40}\b" "$D/trivy-no-push-test.md" 2>/dev/null; grep -E "^- Never-pushed commit" "$D/must-validation-checklist.md" 2>/dev/null | grep -oE "\b[0-9a-f]{40}\b"; } | sort -u | tr "\n" " " )
+ABSENT=$( { grep -oE '\b[0-9a-f]{40}\b' "$D/trivy-no-push-test.md" 2>/dev/null
+            grep -E '^- Never-pushed commit' "$D/must-validation-checklist.md" 2>/dev/null | grep -oE '\b[0-9a-f]{40}\b'
+          } | sort -u | tr '\n' ' ')
 PV='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|hv[sbr]\.[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{10,}\.'
 
-pins_doc()   { [ "$(grep -cE '^\Vert{} (actions\vert{}aws-actions\vert{}aquasecurity)/'$D/action-pins.md)" -ge 6 ] && ! grep -q PENDING $D/action-pins.md && ! grep -q '<FILL' $D/action-pins.md; }
+pins_doc()   { [ "$(grep -cE '^\| (actions|aws-actions|aquasecurity)/' "$D/action-pins.md")" -ge 6 ] && ! grep -q PENDING "$D/action-pins.md" && ! grep -q '<FILL' "$D/action-pins.md"; }
 base_step()  { grep -q 'check-dockerfile-base.sh' "$W"; }
-local_gate() { grep -Eq 'trivy-gate-test:vulnerable \(test image\) \| [1-9]' $D/trivy-local-test.md; }
+local_gate() { grep -Eq 'trivy-gate-test:vulnerable \(test image\) \| [1-9]' "$D/trivy-local-test.md"; }
 no_static()  { ! git grep -qEi 'aws-access-key-id|aws-secret-access-key|AWS_ACCESS_KEY|AWS_SECRET_ACCESS|AKIA[0-9A-Z]{16}' -- .github/workflows; }
 no_gh_aws()  { ! gh secret list | grep -Eiq 'AWS_ACCESS|AWS_SECRET|ACCESS_KEY|SECRET_KEY'; }
 immutable()  { [ "$(aws ecr describe-repositories --repository-names "$ECR_REPO" --query 'repositories[0].imageTagMutability' --output text)" = IMMUTABLE ]; }
@@ -26,20 +28,20 @@ one_push()   { [ "$(grep -c 'docker push' "$W")" = 1 ]; }
 tag_guard()  { grep -qF '^[0-9a-f]{40}$' "$W"; }
 needs_gate() { grep -q 'needs: build-scan' "$W"; }
 no_latest()  { ! git grep -q -e ':latest' -e '--all-tags' -- .github/workflows; }
-oidc_doc()   { complete $D/oidc-failure-test.md && grep -q 'refs/heads/master' $D/oidc-failure-test.md && grep -q '^## Diagnosis' $D/oidc-failure-test.md && grep -q '^## Fix' $D/oidc-failure-test.md && grep -q '^## Recovery' $D/oidc-failure-test.md; }
-oidc_rerun() { grep -q '^## Negative test re-runs' $D/must-validation-checklist.md && grep -q '^### O:' $D/must-validation-checklist.md; }
-vuln_doc()   { complete $D/trivy-no-push-test.md && grep -q 'ImageNotFound' $D/trivy-no-push-test.md && grep -q 'identical to before'$D/trivy-no-push-test.md; }
-vuln_rerun() { grep -q '^### V:' $D/must-validation-checklist.md; }
+oidc_doc()   { complete "$D/oidc-failure-test.md" && grep -q 'refs/heads/master' "$D/oidc-failure-test.md" && grep -q '^## Diagnosis' "$D/oidc-failure-test.md" && grep -q '^## Fix' "$D/oidc-failure-test.md" && grep -q '^## Recovery' "$D/oidc-failure-test.md"; }
+oidc_rerun() { grep -q '^## Negative test re-runs' "$D/must-validation-checklist.md" && grep -q '^### O:' "$D/must-validation-checklist.md"; }
+vuln_doc()   { complete "$D/trivy-no-push-test.md" && grep -q 'ImageNotFound' "$D/trivy-no-push-test.md" && grep -q 'identical to before' "$D/trivy-no-push-test.md"; }
+vuln_rerun() { grep -q '^### V:' "$D/must-validation-checklist.md"; }
 absent_all() { [ -n "$ABSENT" ] || return 1; local s o; for s in $ABSENT; do
                  o=$(aws ecr describe-images --repository-name "$ECR_REPO" --image-ids imageTag="$s" 2>&1); grep -q ImageNotFoundException <<<"$o" || return 1; done; }
-vault_doc()  { complete $D/vault-runtime-validation.md && grep -q 'RESULT: 30 PASS / 0 FAIL'$D/vault-runtime-validation.md; }
-oss_notes()  { local n; for n in 1 2 3; do f=$D/oss-week-$n.md; [ -s "$f" ] && grep -q '^## Project' "$f" && grep -q '^## Technical insight' "$f" && grep -q '^## Potential contribution' "$f" && ! grep -q '<FILL' "$f" || return 1; done; }
-shortlist_live() { local url; url=$(grep -m1 -E '^- Issue URL: https://github.com/'$D/good-first-issue-shortlist.md | sed 's/^- Issue URL: //')
+vault_doc()  { complete "$D/vault-runtime-validation.md" && grep -q 'RESULT: 30 PASS / 0 FAIL' "$D/vault-runtime-validation.md"; }
+oss_notes()  { local n; for n in 1 2 3; do f="$D/oss-week-$n.md"; [ -s "$f" ] && grep -q '^## Project' "$f" && grep -q '^## Technical insight' "$f" && grep -q '^## Potential contribution' "$f" && ! grep -q '<FILL' "$f" || return 1; done; }
+shortlist_live() { local url; url=$(grep -m1 -E '^- Issue URL: https://github.com/' "$D/good-first-issue-shortlist.md" | sed 's/^- Issue URL: //')
                    [[ "$url" =~ ^https://github.com/([^/]+/[^/]+)/issues/([0-9]+)$ ]] || return 1
                    scripts/vet-issue.sh "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" | grep -q ' / 0 FAIL'; }
 tree_clean() { ! git grep -qEI "$PV"; }
 hist_clean() { [ -z "$(git log --all --oneline -G"$PV")" ]; }
-no_ids()     { ! grep -rEq '\b[0-9]{12}\b' $D secrets; }
+no_ids()     { ! grep -rEq '\b[0-9]{12}\b' "$D" secrets; }
 
 echo "== G1 Actions pinned to verified 40-character SHAs"
 sub "1.1 every uses: line is a recorded 40-char SHA" scripts/check-action-pins.sh
@@ -76,7 +78,7 @@ chk "8.3 validation document complete, 30/30 recorded" vault_doc
 echo "== G9 OSS sessions and good-first-issue shortlist"
 chk "9.1 OSS notes for sessions 1-3 complete" oss_notes
 chk "9.2 shortlisted issue is open, unassigned, unlinked (live)" shortlist_live
-[ -s $D/oss-week-4.md ] && info "oss-week-4.md present" || info "oss-week-4.md not present: Session 4 is scheduled for Day 21 (gate 9 stays PARTIAL until then)"
+[ -s "$D/oss-week-4.md" ] && info "oss-week-4.md present" || info "oss-week-4.md not present: Session 4 is scheduled for Day 21 (gate 9 stays PARTIAL until then)"
 echo "== H Repository hygiene"
 chk "H.1 no credential-shaped strings in the current tree" tree_clean
 chk "H.2 no credential-shaped strings in any history" hist_clean
