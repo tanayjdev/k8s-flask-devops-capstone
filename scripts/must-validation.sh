@@ -13,9 +13,7 @@ sub()  { local n=$1 f rc line; shift; f="${OUT}-${n\%\% *}.txt"; "$@" >"$f" 2>&1
          if [ "$rc" -eq 0 ]; then ok "$n${line:+ [$line]}"; else bad "$n${line:+ [$line]} (output:$f)"; fi; }
 complete() { [ -s "$1" ] && grep -q '^Status: COMPLETE' "$1" && ! grep -q '<FILL' "$1"; }
 
-ABSENT=$( { grep -oE '\b[0-9a-f]{40}\b'$D/trivy-no-push-test.md 2>/dev/null
-            grep -E '^- Never-pushed commit' $D/must-validation-checklist.md 2>/dev/null | grep -oE '\b[0-9a-f]{40}\b'
-          } | sort -u | tr '\n' ' ')
+ABSENT=$( { grep -oE "\b[0-9a-f]{40}\b" "$D/trivy-no-push-test.md" 2>/dev/null; grep -E "^- Never-pushed commit" "$D/must-validation-checklist.md" 2>/dev/null | grep -oE "\b[0-9a-f]{40}\b"; } | sort -u | tr "\n" " " )
 PV='AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|hv[sbr]\.[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|eyJ[A-Za-z0-9_-]{15,}\.eyJ[A-Za-z0-9_-]{10,}\.'
 
 pins_doc()   { [ "$(grep -cE '^\Vert{} (actions\vert{}aws-actions\vert{}aquasecurity)/'$D/action-pins.md)" -ge 6 ] && ! grep -q PENDING $D/action-pins.md && ! grep -q '<FILL' $D/action-pins.md; }
