@@ -186,9 +186,10 @@ RESULT: 10 PASS / 0 FAIL
 - Never-pushed commit (vulnerable-image run, V): 8bd711edf1239479c5d076185d6fc149a1d890ab
 (The two Day 10 test commits are listed in trivy-no-push-test.md and are read from there.)
 
-## Must gate checklist (scripts/must-validation.sh, run 2026-12-13T11:20Z)
+## Must gate checklist (scripts/must-validation.sh)
 Statuses here mean evidence is present and re-checkable. Final PASS, PARTIAL or BLOCKED is recorded on Day 27 in exit-gate.md, which is intentionally unchanged today.
 ```text
+
 ```
 
 | Gate | Requirement | Evidence documents | Status today |
