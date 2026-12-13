@@ -37,11 +37,9 @@ absent_all() { [ -n "$ABSENT" ] || return 1; local s o; for s in $ABSENT; do
 vault_doc()  { complete "$D/vault-runtime-validation.md" && grep -q 'RESULT: 30 PASS / 0 FAIL' "$D/vault-runtime-validation.md"; }
 oss_notes()  { local n; for n in 1 2 3; do f="$D/oss-week-$n.md"; [ -s "$f" ] && grep -q '^## Project' "$f" && grep -q '^## Technical insight' "$f" && grep -q '^## Potential contribution' "$f" && ! grep -q '<FILL' "$f" || return 1; done; }
 shortlist_live() {
-  local url slug num
-  url=$(grep -oE 'https://github.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[0-9]+' "$D/good-first-issue-shortlist.md" | head -1)
-  slug=$(echo "$url" | cut -d/ -f4,5)
-  num=$(echo "$url" | cut -d/ -f7)
-  [ -n "$slug" ] && [ -n "$num" ] && scripts/vet-issue.sh "$slug" "$num" | grep -q ' / 0 FAIL'
+  local slug_num
+  slug_num=$(python3 -c 'import re,sys; m=re.search(r"https://github\.com/([^/]+/[^/]+)/issues/(\d+)", open(sys.argv[1]).read()); print(m.group(1), m.group(2)) if m else ""' "$D/good-first-issue-shortlist.md")
+  [ -n "$slug_num" ] && scripts/vet-issue.sh $slug_num | grep -q "0 FAIL"
 }
 tree_clean() { ! git grep -qEI "$PV"; }
 hist_clean() { [ -z "$(git log --all --oneline -G"$PV")" ]; }
