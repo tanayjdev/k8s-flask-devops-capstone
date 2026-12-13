@@ -104,6 +104,7 @@ class VaultSecrets:
         timeout: float = 3.0,
         cache_ttl: float = 60.0,
         stale_grace: float = 0.0,
+        failure_backoff: float = 5.0,
         allow_insecure_http: bool = False,
         cafile: Optional[str] = None,
     ) -> None:
@@ -128,6 +129,8 @@ class VaultSecrets:
                 raise VaultError("config_invalid_" + label)
         if not timeout > 0:
             raise VaultError("config_invalid_timeout")
+        if not failure_backoff >= 0:
+            raise VaultError("config_invalid_failure_backoff")
 
         self.base = addr.rstrip("/")
         self.role = role
@@ -137,6 +140,8 @@ class VaultSecrets:
         self.timeout = timeout
         self.cache_ttl = cache_ttl
         self.stale_grace = stale_grace
+        self.failure_backoff = failure_backoff
+        self._fail: Dict[str, Tuple[float, str, Optional[int]]] = {}
         self._lock = threading.Lock()
         self._cache: Dict[str, _Entry] = {}
         self._token: Optional[str] = None
@@ -177,6 +182,7 @@ class VaultSecrets:
             timeout=num("VAULT_TIMEOUT_SECONDS", 3),
             cache_ttl=num("VAULT_CACHE_TTL_SECONDS", 60),
             stale_grace=num("VAULT_STALE_GRACE_SECONDS", 0),
+            failure_backoff=num("VAULT_FAILURE_BACKOFF_SECONDS", 5),
             allow_insecure_http=(e.get("VAULT_ALLOW_INSECURE_HTTP", "").lower() == "true"),
             cafile=e.get("VAULT_CACERT") or None,
         )
@@ -190,20 +196,37 @@ class VaultSecrets:
             entry = self._cache.get(path)
             if entry is not None and now < entry.fresh_until:
                 return entry.values
+            failed = self._fail.get(path)
+            if failed is not None and now < failed[0]:
+                # A read failed moments ago: do not call Vault again until the backoff ends.
+                if entry is not None and now < entry.stale_until:
+                    return entry.values
+                raise VaultError(failed[1], failed[2])
             try:
                 values, version = self._fetch(path)
             except VaultError as exc:
                 log.warning("vault read failed category=%s status=%s", exc.category, exc.status)
+                self._fail[path] = (time.monotonic() + self.failure_backoff, exc.category, exc.status)
                 if entry is not None and now < entry.stale_until:
                     log.warning("serving cached secret within the stale grace window path=%s", path)
                     return entry.values
                 raise
+            self._fail.pop(path, None)
             loaded = time.monotonic()
             self._cache[path] = _Entry(
                 values, version, loaded, loaded + self.cache_ttl, loaded + self.cache_ttl + self.stale_grace
             )
             log.info("secret loaded path=%s version=%d keys=%d", path, version, len(values))
             return values
+
+    def get_value(self, path: str, key: str) -> SecretStr:
+        """One key from a secret. key_missing if absent, secret_invalid if empty."""
+        values = self.get(path)
+        if key not in values:
+            raise VaultError("key_missing")
+        if not values[key].reveal():
+            raise VaultError("secret_invalid")
+        return values[key]
 
     def status(self, path: str) -> dict:
         """Metadata only. Never contains values."""
@@ -273,7 +296,9 @@ class VaultSecrets:
             raise VaultError("bad_response") from None
         if not isinstance(payload, dict):
             raise VaultError("bad_response")
-        return {str(k): SecretStr(str(v)) for k, v in payload.items()}, version
+        if not payload or any(not isinstance(v, str) for v in payload.values()):
+            raise VaultError("secret_invalid")
+        return {str(k): SecretStr(v) for k, v in payload.items()}, version
 
     def _request(self, method: str, url: str, *, body=None, token: Optional[str] = None, phase: str):
         headers = {"Accept": "application/json"}
@@ -322,14 +347,11 @@ def _main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         client = VaultSecrets.from_env()
-        values = client.get(args.path or os.environ.get("VAULT_SECRET_PATH", ""))
+        secret = client.get_value(args.path or os.environ.get("VAULT_SECRET_PATH", ""), args.key)
     except VaultError as exc:
         print("ERROR:" + exc.category)
         return 2
-    if args.key not in values:
-        print("ERROR:key_missing")
-        return 2
-    digest = hashlib.sha256(values[args.key].reveal().encode("utf-8")).hexdigest()
+    digest = hashlib.sha256(secret.reveal().encode("utf-8")).hexdigest()
     if hmac.compare_digest(digest, args.expect_sha256.lower()):
         print("MATCH")
         return 0

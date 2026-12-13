@@ -8,6 +8,7 @@ import os
 import pickle
 import tempfile
 import threading
+import time
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -64,12 +65,13 @@ class FakeVault(BaseHTTPRequestHandler):
         if st["read"] == "forbidden_once" and st["forbidden_left"] > 0:
             st["forbidden_left"] -= 1
             return self._send(403, {"errors": ["denied"]})
-        return self._send(200, {"data": {"data": {"demo_token": SECRET_VALUE}, "metadata": {"version": 3}}})
+        return self._send(200, {"data": {"data": st["payload"], "metadata": {"version": 3}}})
 
 
 class VaultSecretsTests(unittest.TestCase):
     def setUp(self):
-        self.state = {"login": "ok", "read": "ok", "login_hits": 0, "read_hits": 0, "forbidden_left": 1}
+        self.state = {"login": "ok", "read": "ok", "login_hits": 0, "read_hits": 0, "forbidden_left": 1,
+                      "payload": {"demo_token": SECRET_VALUE}}
         handler = type("H", (FakeVault,), {"state": self.state})
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
         self.port = self.server.server_address[1]
@@ -179,6 +181,57 @@ class VaultSecretsTests(unittest.TestCase):
         for bad in ("../x", "/abs", "a/../b", "a//b", "a b", ""):
             with self.assertRaises(vs.VaultError):
                 c.get(bad)
+
+    def test_get_value_reports_missing_key_and_empty_value(self):
+        c = self.client()
+        self.assertEqual(c.get_value("flask-app/config", "demo_token").reveal(), SECRET_VALUE)
+        with self.assertRaises(vs.VaultError) as ctx:
+            c.get_value("flask-app/config", "no_such_key")
+        self.assertEqual(ctx.exception.category, "key_missing")
+        self.state["payload"] = {"demo_token": ""}
+        with self.assertRaises(vs.VaultError) as ctx:
+            self.client().get_value("flask-app/config", "demo_token")
+        self.assertEqual(ctx.exception.category, "secret_invalid")
+
+    def test_non_string_or_empty_payloads_are_rejected(self):
+        for payload in ({"demo_token": {"nested": "x"}}, {"demo_token": 5}, {"demo_token": None}, {}):
+            self.state["payload"] = payload
+            with self.assertRaises(vs.VaultError) as ctx:
+                self.client().get("flask-app/config")
+            self.assertEqual(ctx.exception.category, "secret_invalid")
+
+    def test_failure_backoff_stops_hammering_then_recovers(self):
+        c = self.client(cache_ttl=0.0, failure_backoff=0.3)
+        c.get("flask-app/config")
+        self.state["read"] = "down"
+        with self.assertRaises(vs.VaultError) as first:
+            c.get("flask-app/config")
+        hits = self.state["read_hits"]
+        with self.assertRaises(vs.VaultError) as second:
+            c.get("flask-app/config")
+        self.assertEqual(second.exception.category, first.exception.category)
+        self.assertEqual(self.state["read_hits"], hits)
+        time.sleep(0.4)
+        self.state["read"] = "ok"
+        self.assertEqual(c.get("flask-app/config")["demo_token"].reveal(), SECRET_VALUE)
+        self.assertGreater(self.state["read_hits"], hits)
+
+    def test_stale_value_inside_backoff_and_error_after_the_window(self):
+        c = self.client(cache_ttl=0.0, stale_grace=0.5, failure_backoff=5.0)
+        c.get("flask-app/config")
+        self.state["read"] = "down"
+        self.assertEqual(c.get("flask-app/config")["demo_token"].reveal(), SECRET_VALUE)
+        hits = self.state["read_hits"]
+        self.assertEqual(c.get("flask-app/config")["demo_token"].reveal(), SECRET_VALUE)
+        self.assertEqual(self.state["read_hits"], hits)
+        time.sleep(0.6)
+        with self.assertRaises(vs.VaultError):
+            c.get("flask-app/config")
+
+    def test_negative_failure_backoff_is_rejected(self):
+        with self.assertRaises(vs.VaultError) as ctx:
+            self.client(failure_backoff=-1)
+        self.assertEqual(ctx.exception.category, "config_invalid_failure_backoff")
 
 
 if __name__ == "__main__":
