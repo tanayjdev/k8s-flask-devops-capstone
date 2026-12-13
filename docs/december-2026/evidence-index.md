@@ -12,7 +12,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E06 | 8  | OIDC failure test (sub mismatch, diagnosis, recovery) | docs/december-2026/oidc-failure-test.md | yes | CAPTURED |
 | E07 | 10 | Trivy fail-closed / no-push test (runs V and C, ECR digest diff) | docs/december-2026/trivy-no-push-test.md | yes | CAPTURED |
 | E08 | 11 | Vault lab setup (kind topology, dev-mode Vault, pinned versions) | secrets/vault-setup.md | yes | CAPTURED |
-| E09 | 14 | Vault runtime validation | docs/december-2026/vault-runtime-validation.md | yes | PLANNED |
+| E09 | 14 | Vault runtime validation (unauthorized access, invalid secrets, Vault outage) | docs/december-2026/vault-runtime-validation.md | yes | CAPTURED |
 | E10 | 15 | Good-first-issue shortlist | docs/december-2026/good-first-issue-shortlist.md | n/a | PLANNED |
 | E11 | 17 | Must validation checklist | docs/december-2026/must-validation-checklist.md | yes | PLANNED |
 | E12 | 18 | SBOM + generation notes | docs/december-2026/sbom-generation.md | yes | PLANNED |
@@ -31,3 +31,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E25 | 11 | Lab manifests and Vault lab verifier | secrets/kind-vault-lab.yaml, secrets/vault-values-dev.yaml, scripts/verify-vault-lab.sh | yes | CAPTURED |
 | E26 | 12 | Vault Kubernetes Auth config, policy, role and verifier | secrets/kubernetes-auth.md, secrets/vault/, secrets/k8s/, scripts/vault-k8s-auth-setup.sh, scripts/verify-vault-k8s-auth.sh | yes | CAPTURED |
 | E27 | 13 | Flask Vault runtime integration, lab Deployment, runtime verifier, README draft | secrets/README.md, secrets/k8s/flask-deployment.yaml, scripts/verify-vault-runtime.sh, tests/test_vault_secrets.py | yes | CAPTURED |
+| E28 | 14 | Validation script and client hardening | scripts/vault-validation-tests.sh, ./vault_secrets.py, tests/test_vault_secrets.py | yes | CAPTURED |

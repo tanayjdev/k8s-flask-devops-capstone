@@ -58,3 +58,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 11  | 2026-12-09T17:35Z \vert{} DONE  \vert{}9099663fa74490d27e11f0ac93d8ebab2a733532 | kind vault-lab + dev Vault deployed; verifier 13/13 under empty env |
 | 12  | 2026-12-09T17:41Z | DONE  | 5ccc46aba0526775211e3cf608fe5e153b9d2cc8 | Vault Kubernetes Auth, flask-app SA, policy and role; verifier 33/33 |
 | 13  | 2026-12-09T18:15Z | DONE  | e56aefe0cfba23eba7db9d8bd45db6ac2b3047b3 | App reads Vault secret at runtime via k8s auth; no value in logs/env/spec/git; verifier 20/20 |
+| 14  | 2026-12-13T10:20Z | DONE  | 5b3244191c3c714a6ab4e7d89eddcb0e2a6d7695 | Vault runtime validated: unauthorized denied, invalid secrets rejected, outage fails closed; client hardened; 30/30 |

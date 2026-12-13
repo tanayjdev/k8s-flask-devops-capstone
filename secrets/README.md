@@ -16,6 +16,7 @@ The Flask app obtains a secret from Vault at runtime using its Kubernetes identi
 | scripts/vault-k8s-auth-setup.sh | idempotent Vault configuration (re-run after any Vault restart) |
 | scripts/verify-vault-k8s-auth.sh | checks auth method, role, policy and login enforcement |
 | scripts/verify-vault-runtime.sh | checks runtime retrieval and that the value appears nowhere it should not |
+| scripts/vault-validation-tests.sh | unauthorized-access, invalid-secret and Vault-outage tests (lab; cleans up after itself) |
 | ./vault_secrets.py | Vault client (standard library only) |
 | ./vault_blueprint.py | optional lab diagnostics route /vault/status |
 | tests/test_vault_secrets.py | unit tests against a fake Vault |
@@ -39,6 +40,7 @@ The Flask app obtains a secret from Vault at runtime using its Kubernetes identi
 | VAULT_TIMEOUT_SECONDS | 3 | per-request timeout |
 | VAULT_CACHE_TTL_SECONDS | 60 | how long a fetched value is reused (the lab Deployment uses 5) |
 | VAULT_STALE_GRACE_SECONDS | 0 | extra seconds a cached value may be served if Vault is unreachable; 0 means fail closed |
+| VAULT_FAILURE_BACKOFF_SECONDS | 5 | after a failed read, serve the stale value (if allowed) or the same error for this many seconds without calling Vault again; the lab Deployment uses 2 |
 | VAULT_ALLOW_INSECURE_HTTP | false | must be true to use http:// (lab only; dev-mode Vault has no TLS) |
 | VAULT_CACERT | unset | CA file for https |
 | VAULT_STATUS_ENDPOINT | unset | true registers the /vault/status diagnostics route |
@@ -53,7 +55,7 @@ The integration is inactive unless VAULT_ADDR is set.
 - /vault/status returns only: ok, version, keys_loaded, loaded_age_seconds (or ok=false and an error category). It must not be exposed outside the lab.
 
 ## Error categories
-auth_denied, permission_denied, secret_missing, vault_unreachable, vault_unavailable, vault_redirect, vault_http_error, jwt_unavailable, bad_response, and config_* for invalid settings. The behavior of each under failure is tested on Day 14.
+auth_denied, permission_denied, secret_missing, key_missing, secret_invalid, vault_unreachable, vault_unavailable, vault_redirect, vault_http_error, jwt_unavailable, bad_response, and config_* for invalid settings. The behavior of each under failure is tested on Day 14.
 
 ## Run the lab
 1. Create the cluster and Vault: see secrets/vault-setup.md.
