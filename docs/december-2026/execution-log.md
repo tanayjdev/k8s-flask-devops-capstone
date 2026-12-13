@@ -61,3 +61,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 14  | 2026-12-13T10:20Z | DONE  | 5b3244191c3c714a6ab4e7d89eddcb0e2a6d7695 | Vault runtime validated: unauthorized denied, invalid secrets rejected, outage fails closed; client hardened; 30/30 |
 | 15  | 2026-12-13T10:30Z | DONE  | add903768bb67c6b1c959dc673878ef774bff8b8 | OSS session 3; one good-first-issue shortlisted and vetted; no comment or claim made |
 | 16  | 2026-12-13T10:43Z | DONE  | b3838590c042f947e765838b334cf53d2fc81729 | CI leg (14/15; A3 flagged 4 new HIGH vendored pip CVEs) and Vault leg 7/7 independently (tripwires empty); bridge 20/20 on digest sha256:f21a6cac2d52cd43b9bc9928f03fe4703414997387cb6c4cdfa60ea0c948bbdd; hygiene scan clean |
+| 17  | 2026-12-13T11:20Z | DONE  | 65c058573c71445de15b5e1429c5eb591252412f | O failed at S4, V failed at S3, H pushed one image; ECR digests baseline+1; must gates 29/29; legs 14-15/15 and 7/7 |
