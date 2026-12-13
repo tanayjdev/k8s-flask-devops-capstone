@@ -36,9 +36,10 @@ absent_all() { [ -n "$ABSENT" ] || return 1; local s o; for s in $ABSENT; do
                  o=$(aws ecr describe-images --repository-name "$ECR_REPO" --image-ids imageTag="$s" 2>&1); grep -q ImageNotFoundException <<<"$o" || return 1; done; }
 vault_doc()  { complete "$D/vault-runtime-validation.md" && grep -q 'RESULT: 30 PASS / 0 FAIL' "$D/vault-runtime-validation.md"; }
 oss_notes()  { local n; for n in 1 2 3; do f="$D/oss-week-$n.md"; [ -s "$f" ] && grep -q '^## Project' "$f" && grep -q '^## Technical insight' "$f" && grep -q '^## Potential contribution' "$f" && ! grep -q '<FILL' "$f" || return 1; done; }
-shortlist_live() { local url; url=$(grep -m1 -E '^- Issue URL: https://github.com/' "$D/good-first-issue-shortlist.md" | sed 's/^- Issue URL: //')
-                   [[ "$url" =~ ^https://github.com/([^/]+/[^/]+)/issues/([0-9]+)$ ]] || return 1
-                   scripts/vet-issue.sh "${BASH_REMATCH[1]}" "${BASH_REMATCH[2]}" | grep -q ' / 0 FAIL'; }
+shortlist_live() { local url slug num; url=$(grep -m1 -E '^- Issue URL: https://github.com/' "$D/good-first-issue-shortlist.md" | sed 's/^- Issue URL: //' | tr -d '\r')
+                   slug=$(sed -E 's#https://github.com/([^/]+/[^/]+)/issues/[0-9]+#\1#' <<<"$url")
+                   num=$(sed -E 's#.*/issues/([0-9]+)#\1#' <<<"$url")
+                   [ -n "$slug" ] && [ -n "$num" ] && scripts/vet-issue.sh "$slug" "$num" | grep -q ' / 0 FAIL'; }
 tree_clean() { ! git grep -qEI "$PV"; }
 hist_clean() { [ -z "$(git log --all --oneline -G"$PV")" ]; }
 no_ids()     { ! grep -rEq '\b[0-9]{12}\b' "$D" secrets; }
