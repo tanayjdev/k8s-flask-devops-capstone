@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+unset GITHUB_TOKEN
 # Usage: scripts/vet-issue.sh OWNER/REPO NUMBER
 # Read-only vetting of a candidate issue with the gh CLI and jq. FAIL = disqualifying, WARN = read it manually.
 # Prints a SNAPSHOT line suitable for the shortlist document. Exit code 1 if any FAIL.

@@ -39,8 +39,8 @@ oss_notes()  { local n; for n in 1 2 3; do f="$D/oss-week-$n.md"; [ -s "$f" ] &&
 shortlist_live() {
   local url slug num
   url=$(grep -oE 'https://github.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/issues/[0-9]+' "$D/good-first-issue-shortlist.md" | head -1)
-  slug=$(echo "$url" | cut -d/ -f4,5)
-  num=$(echo "$url" | cut -d/ -f7)
+  slug=$(printf '\%s' "$url" | cut -d/ -f4,5)
+  num=$(printf '\%s' "$url" | cut -d/ -f7)
   [ -n "$slug" ] && [ -n "$num" ] && env -u GITHUB_TOKEN scripts/vet-issue.sh "$slug" "$num" | grep -q ' / 0 FAIL'
 }
 tree_clean() { ! git grep -qEI "$PV"; }
