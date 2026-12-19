@@ -77,7 +77,7 @@ RESULT: 20 PASS / 0 FAIL
 - The SBOM is unsigned until Cosign signing (Day 19).
 - Syft reports what its catalogers can find in package metadata. Vendored code, binaries copied in without metadata, and bundled native libraries inside wheels may be missing or unversioned. It is an inventory, not a guarantee of completeness.
 - License fields are often NOASSERTION. An SBOM is not a vulnerability report; Trivy is the vulnerability gate.
-- The Syft image digest was verified by agreement between two registries and a release check; authenticity of the image signature: not yet verified; follow-up with Cosign on Day 19.
+- The Syft image digest was verified by agreement between two registries and a release check; authenticity of the image signature: checked with Cosign on Day 19: NOT-FOUND (Detail: Error: no signatures found).
 
 ## Reproduce
 1. docker build, docker save to a tarball, and record docker image inspect --format {{.Id}}.

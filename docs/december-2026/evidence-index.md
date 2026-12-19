@@ -38,3 +38,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E32 | 16 | Independent-leg runner with tripwires | scripts/integration-legs.sh | n/a | CAPTURED |
 | E33 | 17 | ECR review, vulnerable-image runner and must-gate scripts | scripts/review-ecr.py, scripts/run-vuln-negative-test.sh, scripts/must-validation.sh | n/a | CAPTURED |
 | E34 | 18 | SBOM tooling: generator, checker, image-pin resolver, tool-pin guard | scripts/sbom-generate.sh, scripts/sbom-check.sh, scripts/resolve-image-pin.sh, scripts/check-tool-pins.sh, docs/december-2026/tool-pins.md | n/a | CAPTURED |
+| E35 | 19 | Cosign signing stage tooling: stage checker, key-absence checker, signing-permission verifier | scripts/check-signing-stage.py, scripts/check-no-signing-keys.sh, scripts/verify-ecr-signing-permissions.sh, docs/december-2026/iam/ | n/a | CAPTURED |

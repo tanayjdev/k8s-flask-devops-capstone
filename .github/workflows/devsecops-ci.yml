@@ -122,6 +122,7 @@ jobs:
       IMAGE_TAG: ${{ github.sha }}
       AWS_REGION: ${{ vars.AWS_REGION }}
       ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+      COSIGN_VERSION: v2.6.6
     steps:
       - name: H2a download image artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -169,6 +170,7 @@ jobs:
         uses: aws-actions/amazon-ecr-login@7290e214a610b32bc0eef81748948b6d466a8783 # v2.2.0
 
       - name: S6 tag and push (commit SHA tag only)
+        id: push
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
@@ -176,12 +178,61 @@ jobs:
           [[ "${IMAGE_TAG}" =~ ^[0-9a-f]{40}$ ]] || { echo "tag is not a 40-char commit SHA"; exit 1; }
           remote="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
           docker tag "${IMAGE_NAME}:${IMAGE_TAG}" "${remote}"
-          docker push "${remote}"
-          digest=$(docker image inspect "${remote}" --format '{{index .RepoDigests 0}}' 2>/dev/null | sed 's/.*@//' || true)
+          docker push "${remote}" | tee push.log
+          digest=$(grep -oE 'digest: sha256:[0-9a-f]{64}' push.log | tail -1 | sed 's/^digest: //')
+          [[ "${digest}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "could not read the pushed digest from the push output"; exit 1; }
+          echo "digest=${digest}" >> "${GITHUB_OUTPUT}"
           echo "pushed tag: ${IMAGE_TAG}"
-          echo "pushed digest: ${digest:-unavailable}"
+          echo "pushed digest: ${digest}"
           {
             echo "### ECR push"
             echo "- tag: ${IMAGE_TAG}"
-            echo "- digest: ${digest:-unavailable}"
+            echo "- digest: ${digest}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: S6b cross-check the pushed digest against the registry
+        id: digest
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          PUSHED_DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          set -euo pipefail
+          ref="${REGISTRY}/${ECR_REPOSITORY}:${IMAGE_TAG}"
+          resolved=$(docker buildx imagetools inspect "${ref}" | awk '/^Digest:/ {print $2; exit}')
+          [[ "${resolved}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "could not resolve a digest for the pushed tag"; exit 1; }
+          if [ "${resolved}" != "${PUSHED_DIGEST}" ]; then
+            echo "digest mismatch between the push output and the registry: refusing to sign"
+            exit 1
+          fi
+          echo "digest=${resolved}" >> "${GITHUB_OUTPUT}"
+          echo "registry digest equals the pushed digest: ${resolved}"
+
+      - name: S7 install Cosign (pinned action, exact release)
+        uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: ${{ env.COSIGN_VERSION }}
+
+      - name: S7b assert the installed Cosign version
+        run: |
+          set -euo pipefail
+          got=$(cosign version 2>&1 | awk '/^GitVersion:/ {print $2; exit}')
+          if [ "${got}" != "${COSIGN_VERSION}" ]; then
+            echo "unexpected cosign version: ${got}"
+            exit 1
+          fi
+          echo "cosign ${got}"
+
+      - name: S8 sign the pushed digest (keyless, GitHub OIDC identity)
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "${DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "refusing to sign: not a sha256 digest"; exit 1; }
+          cosign sign --yes "${REGISTRY}/${ECR_REPOSITORY}@${DIGEST}" 2>&1 | tee sign.log
+          idx=$(grep -oE 'tlog entry created with index: [0-9]+' sign.log | grep -oE '[0-9]+$' || true)
+          {
+            echo "### Cosign signature"
+            echo "- signed digest: ${DIGEST}"
+            echo "- transparency log index: ${idx:-not reported}"
           } >> "${GITHUB_STEP_SUMMARY}"
