@@ -108,3 +108,6 @@ RESULT: 17 PASS / 0 FAIL
 ## What this does NOT prove yet
 - That a real workflow run can assume the role (Day 7).
 - That a wrong subject is rejected (Day 8).
+
+## Change log
+- 2026-12-19 (Day 19): added statement EcrReadSingleRepoForSigning (ecr:BatchGetImage, ecr:GetDownloadUrlForLayer on the one repository) so the publish job can read before it signs. Trust policy unchanged. See cosign-signing-stage.md.
