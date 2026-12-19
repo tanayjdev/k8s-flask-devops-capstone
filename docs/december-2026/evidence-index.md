@@ -15,7 +15,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E09 | 14 | Vault runtime validation (unauthorized access, invalid secrets, Vault outage) | docs/december-2026/vault-runtime-validation.md | yes | CAPTURED |
 | E10 | 15 | Good-first-issue shortlist (vetted, linked, open at shortlisting) | docs/december-2026/good-first-issue-shortlist.md | n/a | CAPTURED |
 | E11 | 17 | Must validation checklist (O, V, H re-runs, ECR review, gates, stretch readiness) | docs/december-2026/must-validation-checklist.md | yes | CAPTURED |
-| E12 | 18 | SBOM + generation notes | docs/december-2026/sbom-generation.md | yes | PLANNED |
+| E12 | 18 | SBOM (SPDX JSON, bound to the scanned image) and generation notes | docs/december-2026/sbom-generation.md, docs/december-2026/sbom/ | yes | CAPTURED |
 | E13 | 20 | Cosign verification | docs/december-2026/cosign-verification.md | yes | PLANNED |
 | E14 | 23 | End-to-end regression | docs/december-2026/end-to-end-regression.md | yes | PLANNED |
 | E15 | 24 | Evidence pack | docs/december-2026/evidence-pack/ | yes | PLANNED |
