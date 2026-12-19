@@ -18,6 +18,15 @@
         "ecr:PutImage"
       ],
       "Resource": "arn:aws:ecr:ap-south-1:<AWS_ACCOUNT_ID>:repository/k8s-flask-devops-capstone"
+    },
+    {
+      "Sid": "EcrReadSingleRepoForSigning",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:BatchGetImage",
+        "ecr:GetDownloadUrlForLayer"
+      ],
+      "Resource": "arn:aws:ecr:ap-south-1:<AWS_ACCOUNT_ID>:repository/k8s-flask-devops-capstone"
     }
   ]
 }

@@ -14,6 +14,8 @@ if not ECR or not GH:
 ABSENT = os.environ.get("ABSENT_SHAS", "").split()
 BASELINE = os.environ.get("BASELINE_DIGESTS")
 EXPECT_NEW = os.environ.get("EXPECT_NEW_TAG")
+EXPECT_NEW_SIGNED = os.environ.get("EXPECT_NEW_SIGNED_TAG")
+SIGNED = os.environ.get("EXPECT_SIGNED_SHAS", "").split()
 counts = {"pass": 0, "fail": 0}
 
 
@@ -40,9 +42,18 @@ def parse_ts(value):
 rc, out = sh(["aws", "ecr", "describe-images", "--repository-name", ECR, "--output", "json"])
 if rc != 0 or not out:
     sys.exit("FAIL  cannot read ECR images (aws ecr describe-images)")
-images = [{"digest": d["imageDigest"], "tags": d.get("imageTags", []), "pushed": parse_ts(d["imagePushedAt"])}
-          for d in json.loads(out)["imageDetails"]]
+images = [{"digest": d["imageDigest"], "tags": d.get("imageTags", []), "pushed": parse_ts(d["imagePushedAt"]),
+           "artifact": d.get("artifactMediaType", "")} for d in json.loads(out)["imageDetails"]]
 by_tag = {t: i for i in images for t in i["tags"]}
+
+SIG_TAG = re.compile(r"^sha256-([0-9a-f]{64})(\.sig)?$")
+SIG_MEDIA = ("sigstore", "cosign")
+
+
+def is_sig(img):
+    if img["tags"]:
+        return all(SIG_TAG.match(t) for t in img["tags"])
+    return any(m in (img.get("artifact") or "").lower() for m in SIG_MEDIA)
 
 rc, out = sh(["aws", "ecr", "describe-repositories", "--repository-names", ECR,
               "--query", "repositories[0].imageTagMutability", "--output", "text"])
@@ -66,8 +77,10 @@ check("job records readable for every successful run on main", unread == 0, "%d 
 
 first = min((by_tag[s]["pushed"] for s in pushed if s in by_tag), default=None)
 check("at least one pipeline push is recorded and present in ECR", first is not None)
-era = [i for i in images if first is not None and i["pushed"] >= first]
-older = [i for i in images if i not in era]
+era_all = [i for i in images if first is not None and i["pushed"] >= first]
+older = [i for i in images if i not in era_all]
+sig_images = [i for i in era_all if is_sig(i)]
+era = [i for i in era_all if i not in sig_images]
 print("INFO  images in ECR: %d total, %d before the first pipeline push, %d in the pipeline era"
       % (len(images), len(older), len(era)))
 if older:
@@ -84,6 +97,27 @@ check("every pipeline-era tag is explained by a successful publish run on main",
       "unexplained: " + ", ".join(unexplained))
 no_image = [s[:12] for s in pushed if s not in by_tag]
 check("every successful publish run has its image in ECR", not no_image, "missing: " + ", ".join(no_image))
+
+commit_digests = {i["digest"] for i in era}
+tagged_sigs = [i for i in sig_images if i["tags"]]
+untagged_sigs = [i for i in sig_images if not i["tags"]]
+bad_link = [i["tags"][0][:24] for i in tagged_sigs
+            if not any("sha256:" + SIG_TAG.match(t).group(1) in commit_digests for t in i["tags"])]
+check("every tagged signature artifact refers to a pipeline image digest", not bad_link, ", ".join(bad_link))
+print("INFO  signature artifacts: %d tagged, %d untagged (referrer-style: link those with cosign verify)"
+      % (len(tagged_sigs), len(untagged_sigs)))
+if SIGNED:
+    missing = []
+    for sha in SIGNED:
+        img = by_tag.get(sha)
+        hexd = img["digest"][7:] if img else None
+        linked = img is not None and any(t in ("sha256-" + hexd, "sha256-" + hexd + ".sig") for x in tagged_sigs for t in x["tags"])
+        if not linked:
+            missing.append(sha[:12])
+    if missing and untagged_sigs and not tagged_sigs:
+        print("INFO  signatures here are untagged referrers and cannot be linked by tag; use cosign verify for: " + ", ".join(missing))
+    else:
+        check("every commit that must be signed has a signature artifact", not missing, "unsigned: " + ", ".join(missing))
 
 subprocess.run(["git", "fetch", "-q", "origin", "main"], capture_output=True)
 
@@ -108,7 +142,14 @@ if BASELINE:
     base = set(open(BASELINE).read().split())
     cur = {i["digest"] for i in images}
     added, removed = cur - base, base - cur
-    if EXPECT_NEW:
+    if EXPECT_NEW_SIGNED:
+        added_imgs = [i for i in images if i["digest"] in added]
+        tagged_new = [i for i in added_imgs if EXPECT_NEW_SIGNED in i["tags"]]
+        sigs_new = [i for i in added_imgs if is_sig(i)]
+        check("digest set is the baseline plus exactly two new items: the commit image and its signature artifact",
+              not removed and len(added) == 2 and len(tagged_new) == 1 and len(sigs_new) == 1,
+              "added=%d removed=%d commit_image=%d signature=%d" % (len(added), len(removed), len(tagged_new), len(sigs_new)))
+    elif EXPECT_NEW:
         added_tags = [t for i in images if i["digest"] in added for t in i["tags"]]
         check("digest set is the baseline plus exactly one new image tagged with the expected commit",
               not removed and len(added) == 1 and added_tags == [EXPECT_NEW],
