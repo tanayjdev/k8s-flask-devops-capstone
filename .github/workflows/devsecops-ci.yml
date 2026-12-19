@@ -76,6 +76,38 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  # Stretch (Day 18): SBOM of the exact image that passed Trivy. No cloud credentials; publish does not depend on it.
+  sbom:
+    needs: build-scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      SYFT_IMAGE: anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a
+    steps:
+      - name: SB0 checkout (scripts only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: SB1 download the scanned image artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: image-${{ github.sha }}
+          path: handoff
+
+      - name: SB2 generate and validate the SBOM (offline, digest-pinned Syft)
+        run: scripts/sbom-generate.sh handoff/image.tar handoff/image-id.txt sbom-out
+
+      - name: SB3 upload the SBOM artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom-out/
+          retention-days: 30
+          if-no-files-found: error
+
   # Zone B: the ONLY job allowed to mint an OIDC token.
   publish:
     needs: build-scan
