@@ -16,7 +16,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E10 | 15 | Good-first-issue shortlist (vetted, linked, open at shortlisting) | docs/december-2026/good-first-issue-shortlist.md | n/a | CAPTURED |
 | E11 | 17 | Must validation checklist (O, V, H re-runs, ECR review, gates, stretch readiness) | docs/december-2026/must-validation-checklist.md | yes | CAPTURED |
 | E12 | 18 | SBOM (SPDX JSON, bound to the scanned image) and generation notes | docs/december-2026/sbom-generation.md, docs/december-2026/sbom/ | yes | CAPTURED |
-| E13 | 20 | Cosign verification | docs/december-2026/cosign-verification.md | yes | PLANNED |
+| E13 | 20 | Cosign verification (exact digest, workflow identity constraints, negative matrix) | docs/december-2026/cosign-verification.md | yes | CAPTURED |
 | E14 | 23 | End-to-end regression | docs/december-2026/end-to-end-regression.md | yes | PLANNED |
 | E15 | 24 | Evidence pack | docs/december-2026/evidence-pack/ | yes | PLANNED |
 | E16 | 3  | Workflow skeleton | .github/workflows/devsecops-ci.yml | n/a | CAPTURED |
@@ -40,3 +40,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E34 | 18 | SBOM tooling: generator, checker, image-pin resolver, tool-pin guard | scripts/sbom-generate.sh, scripts/sbom-check.sh, scripts/resolve-image-pin.sh, scripts/check-tool-pins.sh, docs/december-2026/tool-pins.md | n/a | CAPTURED |
 | E35 | 19 | Cosign signing stage tooling: stage checker, key-absence checker, signing-permission verifier | scripts/check-signing-stage.py, scripts/check-no-signing-keys.sh, scripts/verify-ecr-signing-permissions.sh, docs/december-2026/iam/ | n/a | CAPTURED |
 | E36 | 19 | Cosign signing stage notes (design, identity, run evidence, smoke verification, limits) | docs/december-2026/cosign-signing-stage.md | yes | CAPTURED |
+| E37 | 20 | Digest-only verifier and pinned Cosign installer | scripts/verify-cosign-digest.sh, scripts/install-cosign-local.sh | n/a | CAPTURED |

@@ -64,3 +64,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 17  | 2026-12-13T11:20Z | DONE  | 65c058573c71445de15b5e1429c5eb591252412f | O failed at S4, V failed at S3, H pushed one image; ECR digests baseline+1; must gates 29/29; legs 14-15/15 and 7/7 |
 | 18  | 2026-12-19T11:01Z | DONE  | 33886c051d43b17e5bbf3d05dceb68a2817a5186 | Syft SBOM (SPDX JSON) generated offline by a digest-pinned container in a credential-free job; bound to the scanned image; 18/18 and 20/20 checks; 4 negative tests |
 | 19  | 2026-12-19T11:16Z | DONE  | b4823f57d466b504fcddc94fdb57a05693a2eb6d | Keyless Cosign signing of the pushed digest in publish; read-only ECR access added; digest cross-check; smoke verify with workflow identity; no key material anywhere |
+| 20  | 2026-12-19T11:25Z | DONE  | b4823f57d466b504fcddc94fdb57a05693a2eb6d | cosign verify OK for the exact pushed digest with identity + 5 workflow constraints; 8 single-constraint negatives and 7 unsigned images rejected; ECR unchanged |
