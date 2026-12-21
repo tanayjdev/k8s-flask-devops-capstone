@@ -25,7 +25,7 @@ chk "shortlist: re-check log has at least two rows" '[ "$(grep -cE "^\| 20[0-9]{
 chk "shortlist: no placeholders" "! grep -q '<FILL' $S"
 if [[ "$URL" =~ ^https://github.com/([^/]+/[^/]+)/issues/([0-9]+)$ ]]; then
   slug=${BASH_REMATCH[1]}; num=${BASH_REMATCH[2]}
-  chk "LIVE: the shortlisted issue passes vetting (0 FAIL)" "scripts/vet-issue.sh $slug $num | grep -q ' / 0 FAIL'"
+  chk "LIVE: the shortlisted issue passes vetting (0 FAIL)" "out=\$(scripts/vet-issue.sh $slug $num); grep -q ' / 0 FAIL' <<<\"\$out\""
   chk "LIVE: open, unassigned, not a pull request" "[ \"\$(gh api repos/$slug/issues/$num --jq '[.state, (.assignees|length), has(\"pull_request\")]|@csv')\" = '\"open\",0,false' ]"
   me=$(gh api user --jq .login 2>/dev/null)
   chk "no comment by me on the issue (not claimed)" "[ -n '$me' ] && [ \"\$(gh api --paginate repos/$slug/issues/$num/comments --jq '[.[]|select(.user.login==\"$me\")]|length' | jq -s 'add // 0')\" = 0 ]"
