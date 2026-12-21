@@ -83,3 +83,6 @@ RESULT: 20 PASS / 0 FAIL
 1. docker build, docker save to a tarball, and record docker image inspect --format {{.Id}}.
 2. SYFT_IMAGE=anchore/syft@<pinned digest> scripts/sbom-generate.sh <tarball> <id file> <out dir>
 3. scripts/sbom-check.sh <out dir> <id file> <local image tag>
+
+## Update (Day 22)
+The limit that the SBOM was bound to the image identity in the tarball and not to the ECR digest is closed for CI runs: the publish job proves the pushed manifest corresponds to the scanned image ID (S6c) and the evidence job checks the SBOM against that same ID and records both with the digest and the verified signature. The record is an unsigned workflow artifact. See ci-stretch-integration.md.
