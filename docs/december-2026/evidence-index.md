@@ -41,3 +41,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E35 | 19 | Cosign signing stage tooling: stage checker, key-absence checker, signing-permission verifier | scripts/check-signing-stage.py, scripts/check-no-signing-keys.sh, scripts/verify-ecr-signing-permissions.sh, docs/december-2026/iam/ | n/a | CAPTURED |
 | E36 | 19 | Cosign signing stage notes (design, identity, run evidence, smoke verification, limits) | docs/december-2026/cosign-signing-stage.md | yes | CAPTURED |
 | E37 | 20 | Digest-only verifier and pinned Cosign installer | scripts/verify-cosign-digest.sh, scripts/install-cosign-local.sh | n/a | CAPTURED |
+| E38 | 21 | OSS session 4 notes, four-session summary, shortlist decision, research scripts | docs/december-2026/oss-week-4.md, docs/december-2026/oss-notes-summary.md, scripts/issue-activity.sh, scripts/contrib-changes.sh, scripts/oss-sandbox-run.sh, scripts/oss-summary.sh, scripts/check-oss-notes.sh | n/a | CAPTURED |
