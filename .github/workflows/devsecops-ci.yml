@@ -1,7 +1,13 @@
-# DevSecOps CI skeleton (Day 3). Structure only; stages are placeholders.
-# Design: docs/december-2026/ci-design.md
-# Day 4 pins actions to verified SHAs; Day 5 adds build + Trivy; Day 7 adds OIDC + ECR.
-
+# DevSecOps CI: build -> Trivy gate -> SBOM -> OIDC -> ECR push -> sign -> verify -> evidence.
+# Design and as-built notes: docs/december-2026/ci-design.md and docs/december-2026/ci-stretch-integration.md
+#
+# Jobs (every job after build-scan needs it, so nothing downstream runs unless the Trivy gate passed):
+#   build-scan  no cloud credentials: checkout, build, Trivy (fail-closed), save the scanned image
+#   sbom        needs build-scan; no cloud credentials: SPDX SBOM bound to the scanned image ID
+#   publish     needs build-scan; main push only; the ONLY job with OIDC permission: ECR login, push the commit-SHA tag,
+#               cross-check the digest, bind it to the scanned image, sign the digest, verify the signature
+#   evidence    needs sbom and publish; no cloud credentials: ties SBOM, digest and signature into one record
+# Pins: actions in docs/december-2026/action-pins.md; tool image and Cosign release in docs/december-2026/tool-pins.md.
 name: devsecops-ci
 
 on:
@@ -117,12 +123,20 @@ jobs:
     permissions:
       id-token: write
       contents: read
+    outputs:
+      digest: ${{ steps.digest.outputs.digest }}
+      image_id: ${{ steps.bind.outputs.image_id }}
+      bound_via: ${{ steps.bind.outputs.bound_via }}
+      log_index: ${{ steps.sign.outputs.log_index }}
+      verified: ${{ steps.verify.outputs.verified }}
     env:
       IMAGE_NAME: flask-capstone
       IMAGE_TAG: ${{ github.sha }}
       AWS_REGION: ${{ vars.AWS_REGION }}
       ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
       COSIGN_VERSION: v2.6.6
+      EXPECTED_IDENTITY: https://github.com/${{ github.repository }}/.github/workflows/devsecops-ci.yml@refs/heads/main
+      EXPECTED_ISSUER: https://token.actions.githubusercontent.com
     steps:
       - name: H2a download image artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -207,6 +221,29 @@ jobs:
           echo "digest=${resolved}" >> "${GITHUB_OUTPUT}"
           echo "registry digest equals the pushed digest: ${resolved}"
 
+      - name: S6c bind the pushed manifest to the scanned image
+        id: bind
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          recorded=$(tr -d '[:space:]' < handoff/image-id.txt)
+          [[ "${recorded}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "the recorded image ID is malformed"; exit 1; }
+          raw=$(docker buildx imagetools inspect --raw "${REGISTRY}/${ECR_REPOSITORY}@${DIGEST}")
+          config=$(jq -r '.config.digest // empty' <<<"${raw}")
+          if [ "${recorded}" = "${DIGEST}" ]; then
+            via=manifest-digest
+          elif [ -n "${config}" ] && [ "${recorded}" = "${config}" ]; then
+            via=config-digest
+          else
+            echo "the pushed manifest does not correspond to the scanned image ID: refusing to sign"
+            exit 1
+          fi
+          echo "image_id=${recorded}" >> "${GITHUB_OUTPUT}"
+          echo "bound_via=${via}" >> "${GITHUB_OUTPUT}"
+          echo "the scanned image ID is bound to the pushed digest via ${via}"
+
       - name: S7 install Cosign (pinned action, exact release)
         uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
         with:
@@ -223,6 +260,7 @@ jobs:
           echo "cosign ${got}"
 
       - name: S8 sign the pushed digest (keyless, GitHub OIDC identity)
+        id: sign
         env:
           REGISTRY: ${{ steps.ecr.outputs.registry }}
           DIGEST: ${{ steps.digest.outputs.digest }}
@@ -236,3 +274,91 @@ jobs:
             echo "- signed digest: ${DIGEST}"
             echo "- transparency log index: ${idx:-not reported}"
           } >> "${GITHUB_STEP_SUMMARY}"
+          echo "log_index=${idx:-none}" >> "${GITHUB_OUTPUT}"
+
+      - name: S9 verify the signature of the exact pushed digest
+        id: verify
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+          EXPECTED_REPOSITORY: ${{ github.repository }}
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          [[ "${DIGEST}" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "refusing to verify: not a sha256 digest"; exit 1; }
+          cosign verify \
+            --certificate-identity "${EXPECTED_IDENTITY}" \
+            --certificate-oidc-issuer "${EXPECTED_ISSUER}" \
+            --certificate-github-workflow-repository "${EXPECTED_REPOSITORY}" \
+            --certificate-github-workflow-ref refs/heads/main \
+            --certificate-github-workflow-trigger push \
+            --certificate-github-workflow-sha "${EXPECTED_SHA}" \
+            --certificate-github-workflow-name devsecops-ci \
+            "${REGISTRY}/${ECR_REPOSITORY}@${DIGEST}" > verify.json
+          jq -e --arg d "${DIGEST}" --arg id "${EXPECTED_IDENTITY}" --arg iss "${EXPECTED_ISSUER}" --arg sha "${EXPECTED_SHA}" '
+            type == "array" and length >= 1 and all(.[];
+              ((.critical.image["docker-manifest-digest"] // $d) == $d)
+              and (.optional.Subject == $id)
+              and (.optional.Issuer == $iss)
+              and (.optional.githubWorkflowSha == $sha)
+              and (.optional.githubWorkflowTrigger == "push")
+              and (.optional.githubWorkflowRef == "refs/heads/main"))' verify.json > /dev/null
+          echo "verified=true" >> "${GITHUB_OUTPUT}"
+          {
+            echo "### Signature verification (in CI)"
+            echo "- digest: ${DIGEST}"
+            echo "- certificate identity: ${EXPECTED_IDENTITY}"
+            echo "- workflow commit: ${EXPECTED_SHA}"
+          } >> "${GITHUB_STEP_SUMMARY}"
+
+      - name: S9b negative control (a wrong identity must be rejected)
+        env:
+          REGISTRY: ${{ steps.ecr.outputs.registry }}
+          DIGEST: ${{ steps.digest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          wrong="${EXPECTED_IDENTITY%@*}@refs/heads/not-main"
+          if cosign verify \
+              --certificate-identity "${wrong}" \
+              --certificate-oidc-issuer "${EXPECTED_ISSUER}" \
+              "${REGISTRY}/${ECR_REPOSITORY}@${DIGEST}" > /dev/null 2> negative.err; then
+            echo "a wrong identity was ACCEPTED: verification is not discriminating"
+            exit 1
+          fi
+          echo "a wrong identity was rejected, while the correct identity verified in S9"
+
+  # Stretch (Day 22): ties the SBOM, the pushed digest and the verified signature into one record. No cloud credentials.
+  evidence:
+    needs: [sbom, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      PUBLISHED_DIGEST: ${{ needs.publish.outputs.digest }}
+      PUBLISHED_IMAGE_ID: ${{ needs.publish.outputs.image_id }}
+      BOUND_VIA: ${{ needs.publish.outputs.bound_via }}
+      SIGN_LOG_INDEX: ${{ needs.publish.outputs.log_index }}
+      CI_VERIFIED: ${{ needs.publish.outputs.verified }}
+    steps:
+      - name: EV0 checkout (scripts only)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: EV1 download the SBOM artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sbom-${{ github.sha }}
+          path: sbom-in
+
+      - name: EV2 bind the SBOM to the pushed digest and write the evidence record
+        run: scripts/release-evidence.sh sbom-in evidence-out
+
+      - name: EV3 upload the evidence record
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-evidence-${{ github.sha }}
+          path: evidence-out/
+          retention-days: 30
+          if-no-files-found: error
