@@ -35,7 +35,7 @@ vuln_rerun() { grep -q '^### V:' "$D/must-validation-checklist.md"; }
 absent_all() { [ -n "$ABSENT" ] || return 1; local s o; for s in $ABSENT; do
                  o=$(aws ecr describe-images --repository-name "$ECR_REPO" --image-ids imageTag="$s" 2>&1); grep -q ImageNotFoundException <<<"$o" || return 1; done; }
 vault_doc()  { complete "$D/vault-runtime-validation.md" && grep -q 'RESULT: 30 PASS / 0 FAIL' "$D/vault-runtime-validation.md"; }
-oss_notes()  { local n; for n in 1 2 3; do f="$D/oss-week-$n.md"; [ -s "$f" ] && grep -q '^## Project' "$f" && grep -q '^## Technical insight' "$f" && grep -q '^## Potential contribution' "$f" && ! grep -q '<FILL' "$f" || return 1; done; }
+oss_notes()  { local n; for n in 1 2 3 4; do f="$D/oss-week-$n.md"; [ -s "$f" ] && grep -q '^## Project' "$f" && grep -q '^## Technical insight' "$f" && grep -q '^## Potential contribution' "$f" && ! grep -q '<FILL' "$f" || return 1; done; }
 shortlist_live() {
   local slug_num
   slug_num=$(python3 -c 'import re,sys; m=re.search(r"https://github\.com/([^/]+/[^/]+)/issues/(\d+)", open(sys.argv[1]).read()); print(m.group(1), m.group(2)) if m else ""' "$D/good-first-issue-shortlist.md")
@@ -78,9 +78,9 @@ sub "8.1 Kubernetes Auth: role, policy, login enforcement (live)" scripts/verify
 sub "8.2 runtime: app reads the secret; value absent from logs, env, spec, Git (live)" scripts/verify-vault-runtime.sh
 chk "8.3 validation document complete, 30/30 recorded" vault_doc
 echo "== G9 OSS sessions and good-first-issue shortlist"
-chk "9.1 OSS notes for sessions 1-3 complete" oss_notes
+chk "9.1 OSS notes for sessions 1-4 complete" oss_notes
 sub "9.2 shortlisted issue is open, unassigned, unlinked (live)" scripts/vet-issue.sh kubernetes-sigs/kind 4204
-[ -s "$D/oss-week-4.md" ] && info "oss-week-4.md present" || info "oss-week-4.md not present: Session 4 is scheduled for Day 21 (gate 9 stays PARTIAL until then)"
+info "gate 9: 9.1 requires all four OSS session notes; the final PASS, PARTIAL or BLOCKED verdict is recorded on Day 27"
 echo "== H Repository hygiene"
 chk "H.1 no credential-shaped strings in the current tree" tree_clean
 chk "H.2 no credential-shaped strings in any history" hist_clean

@@ -63,3 +63,11 @@ Update `site/content/docs/user/using-wsl2.md` under `#kubernetes-service-with-se
 | Date (UTC) | Issue state | Assignees | Open linked PRs | Notes |
 |------------|-------------|-----------|-----------------|-------|
 | 2026-12-13 | see vetting evidence | see vetting evidence | see vetting evidence | initial shortlist (Day 15) |
+| 2026-12-21 | open | none | none | Day 21 re-check; see oss-week-4.md |
+
+## Decision (Day 21)
+Decision: CONTINUE
+- Reason (reference the vetting, activity and sandbox results): `kubernetes-sigs/kind#4204` passed live vetting (`10 PASS / 1 WARN / 0 FAIL`), had zero new events or claims since 2026-12-13 (`FLAGS: none`), contribution rules did not change (`files_changed=0`), and kind's Go dev loop works cleanly inside a locked-down sandbox container.
+- What would change this decision before I start (new assignee or linked PR, a rule change, maintainers asking for a different approach): someone getting assigned or opening a linked PR, maintainers closing the issue as outdated/wontfix, or a change to EasyCLA/contribution requirements.
+- Definition of done, refined after the code reading: update `site/content/docs/user/using-wsl2.md` (`#kubernetes-service-with-session-affinity`) with verified `CONFIG_NETFILTER_XT_MATCH_RECENT` status across released WSL2 kernels (keeping guidance for older kernels), pass EasyCLA and Netlify docs preview.
+- Not started: no comment, claim, fork or pull request exists. Re-run `scripts/vet-issue.sh` immediately before any of those.
