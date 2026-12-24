@@ -73,7 +73,7 @@ Rules: no continue-on-error on any stage. No warn-only mode. No exceptions at de
 - The only pushed tag is ${{ github.sha }} (the full 40-character commit SHA).
 - Forbidden: latest, branch names, version aliases, pushing all tags.
 - Local image name: flask-capstone:${{ github.sha }} (never pushed under this name).
-- Remote reference: <AWS_ACCOUNT_ID redacted>.dkr.ecr.ap-south-1.amazonaws.com/k8s-flask-devops-capstone:${{ github.sha }}
+- Remote reference: <AWS_ACCOUNT_ID <registry>/k8s-flask-devops-capstone:${{ github.sha }}
 - ECR tag mutability required: IMMUTABLE. State at design time: NOT_CREATED_YET. Enabled on Day 7 before the first push.
 - Consequence: re-running a workflow for a commit that already pushed fails at S6 (tag exists). Retrying requires a new commit. This is intended.
 
