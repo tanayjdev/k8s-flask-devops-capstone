@@ -1,0 +1,5 @@
+# pack_path	category	reason
+06-supply-chain/day18-sbom/sbom.spdx.json.gz	email	upstream package maintainers' public contact addresses from package metadata; domains reviewed
+06-supply-chain/day18-sbom/sbom.spdx.json.gz	ipv4	upstream package metadata version/example IP string; no private host
+06-supply-chain/headline-run/sbom/sbom.spdx.json.gz	email	upstream package maintainers' public contact addresses from package metadata; domains reviewed
+06-supply-chain/headline-run/sbom/sbom.spdx.json.gz	ipv4	upstream package metadata version/example IP string; no private host

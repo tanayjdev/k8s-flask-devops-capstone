@@ -1,0 +1,34 @@
+{
+  "built_from_commit": "5cf7d138d5ef3ecb3d47e375fbed86beb12717d1",
+  "built_on": "2026-12-24",
+  "file_count": 61,
+  "headline": {
+    "commit": "a5734da7c8ace00e53e9bfd4273d13b995db8462",
+    "digest": "sha256:13fa625a25c423bdd9d71c845f6a99865c8a2a55d0b34a9b1c87b87171e7a197",
+    "log_index": "4543848810",
+    "run_id": "51025746541"
+  },
+  "redaction_totals": {},
+  "repository": "tanayjdev/k8s-flask-devops-capstone",
+  "review_date": "2026-12-24",
+  "reviewed_by": "tanayjdev",
+  "schema": "devsecops-evidence-pack/1",
+  "sections": [
+    "01-pipeline-design",
+    "02-oidc",
+    "03-trivy",
+    "04-ecr",
+    "05-vault",
+    "06-supply-chain",
+    "07-validation",
+    "08-oss",
+    "09-logs",
+    "screenshots",
+    "tools"
+  ],
+  "versions": {
+    "cosign": "v2.6.6",
+    "syft": "anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+    "trivy": "v0.76.2"
+  }
+}

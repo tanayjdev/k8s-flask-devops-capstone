@@ -1,0 +1,25 @@
+# Vault Helm values: DEV / LAB ONLY. In-memory, auto-unsealed, fixed dev root token, TLS off.
+# Never use this configuration outside a throwaway local cluster.
+global:
+  enabled: true
+  tlsDisable: true
+injector:
+  enabled: false
+csi:
+  enabled: false
+ui:
+  enabled: false
+server:
+  image:
+    repository: hashicorp/vault
+    tag: "2.0.4"
+  dev:
+    enabled: true
+  service:
+    type: ClusterIP
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 256Mi

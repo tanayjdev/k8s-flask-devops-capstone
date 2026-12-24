@@ -1,0 +1,48 @@
+path	git_blob	description
+scripts/audit-workflows.py	285284a7564d9d2cdfedf23aa3472d3cb2d0bee6	Workflow hardening audit.
+scripts/build-evidence-pack.py	3c7667e1be9fcc1d7103bf1ea2b8a331a0244130	Build or check the sanitized evidence pack from COMMITTED sources.
+scripts/check-action-pins.sh	764007885625421dc18ad450a4d157da6efda9c6	Fails if any workflow action is not pinned to a 40-char SHA recorded in action-pins.md.
+scripts/check-dockerfile-base.sh	9eedcf67a5ee74de74e7f5db103cc3e92ca66651	Usage: scripts/check-dockerfile-base.sh [Dockerfile]
+scripts/check-no-signing-keys.sh	f451e2e923b48624111aa92e56a5fb212be88d45	
+scripts/check-oss-notes.sh	a63abd1ca7a041a86ea7f4e33da78dea3ddda1c0	
+scripts/check-signing-stage.py	e104047289e768f09e1859f35f315ff564b808c9	Static checks of the stretch stages (signing, verification, SBOM, evidence) in the CI workflow.
+scripts/check-tool-pins.sh	b592494675366ac8cab77b5ed1458589cc3c2097	
+scripts/ci-order-proof.sh	6c0fdcbc8d71a5c2d51f9274f7c6c42e17c0310d	
+scripts/contrib-changes.sh	09bf3bca6d141dda8cc7375ad85ff7529c1fa34a	Usage: scripts/contrib-changes.sh OWNER/REPO SINCE_YYYY-MM-DD
+scripts/e2e-fresh-clone.sh	45dde7a313982231363aac996769532dd7312405	
+scripts/e2e-step-matrix.py	230c29c31780c5a3124034584e0d84ac7e831ebe	Compare the CI workflow's declared steps with what one run actually executed.
+scripts/e2e-xref.py	a7ba60d92a6b7ba7682758f610bde7d1d33f7c50	Cross-reference one released image across every place the pipeline and its evidence mention it. Read-only.
+scripts/ecr-actions-used.sh	e5354ca0be4e39d5f58e995ee988b075cc3eebd3	
+scripts/install-cosign-local.sh	8ca394cb2114a1c2c8fa886d85b924e9bf617533	Usage: scripts/install-cosign-local.sh [INSTALL_DIR]     (repo root; needs gh and sha256sum)
+scripts/integration-legs.sh	130a63915dbcce20962346b562fe4c2530c43451	Usage: scripts/integration-legs.sh ci|vault      (run from the repo root)
+scripts/issue-activity.sh	23d5ccc78cbdb43b1a01c73d704f3b5433ff55eb	Usage: scripts/issue-activity.sh OWNER/REPO NUMBER SINCE_YYYY-MM-DD
+scripts/must-validation.sh	b748cf09d8d298458a20b6c91b868dbd2240497a	
+scripts/oidc-set-trust-sub.sh	bc23ee9b742e2c6a738c375952023c49987d28ec	Usage: ROLE_NAME=... [GH_REPO=owner/repo] [ALLOW_BREAK=yes] scripts/oidc-set-trust-sub.sh [SUB]
+scripts/oss-sandbox-run.sh	73c691a13bb60a71bf41de3463dce026bcb3b156	Usage: scripts/oss-sandbox-run.sh REPO_URL IMAGE "COMMAND" [TIMEOUT_MINUTES]
+scripts/oss-summary.sh	c31f8edf8bdd2a622e1674ca6097bd44aee10c01	
+scripts/packlib.py	4c206c7a9b38a9492150adcd68482caa4d88c019	Shared helpers for the evidence-pack builder, verifier and tests (standard library only).
+scripts/release-evidence.sh	380638245a5f490c8f8ee002bf45811ed1199bb8	Usage: scripts/release-evidence.sh SBOM_DIR OUT_DIR
+scripts/repo-health.sh	f98e9d73c1e8048cc8a49e0a85e7201f6a3318ea	Usage: scripts/repo-health.sh OWNER/REPO
+scripts/resolve-action-pin.sh	b00705e1c080817560da45ccdce826fa5fb88f51	
+scripts/resolve-image-pin.sh	df07a717f8eba971e549eb2ecbe2b78b5558afcd	Usage: scripts/resolve-image-pin.sh GH_REPO IMAGE_PATH TAG
+scripts/review-ecr.py	028bc0aafd825b8c99f21f05c601e445a1012265	Review the ECR repository against the pipeline's push history (read-only).
+scripts/run-step.py	dd45c73ff535636de97e23ca5ce4dcd4d0a22488	Run ONE step's run: body from the CI workflow locally, for rehearsal.
+scripts/run-vuln-negative-test.sh	8675851e2de65551db6ed826fa9d94456ef5aafd	
+scripts/sbom-check.sh	9f08a96a0850012ce7736bc4ec93a18292e11545	
+scripts/sbom-generate.sh	d29e5885df5e7a109354556342edc988b8cca006	
+scripts/scan-for-secrets.sh	cf829705dae4ff95b7878d446356571732eefe65	Usage: ACCOUNT_ID=.. SCAN_LITERAL=.. [TRIVY_CLI_TAG=vX.Y.Z] scripts/scan-for-secrets.sh [--log FILE] [--dir DIR]... [--image-tar FILE]
+scripts/test-evidence-pack.py	5ba0e8113c7ab079ac367df548073cad3e3b8aaf	Tests for the evidence-pack tooling. Usage: scripts/test-evidence-pack.py --lib | PACK_DIR
+scripts/test-release-evidence.sh	5cb61a8ebf6065600ca3eb384dc89435573dbbea	
+scripts/test-scan-for-secrets.sh	bba94ec70d2deb89f168152727a0a6638eeab9a1	
+scripts/trivy-local.sh	81dd4ffc5bc838f75da6ea2bbb56b121bfa49a79	Usage: TRIVY_CLI_TAG=vX.Y.Z scripts/trivy-local.sh IMAGE
+scripts/validate_helm_render.py	fc7d763e3844cabffdc5985c169a7ba46a7b28ef	Validate the expected Dev/Prod invariants in Helm-rendered manifests.
+scripts/vault-k8s-auth-setup.sh	e6ae8ff850f80d33a327d714b0a0f37d84168043	Usage: VAULT_ADMIN_TOKEN=... scripts/vault-k8s-auth-setup.sh   (run from the repo root)
+scripts/vault-validation-tests.sh	6b4566d99bdaa2aa2507554c18e7a7f820d8ba83	Usage: VAULT_ADMIN_TOKEN=... APP_PORT=5000 VMOD=vault_secrets LAB_IMAGE=flask-capstone:vault-lab \
+scripts/verify-cosign-digest.sh	fbfa3a2e3f3ae5254685d9706a2a8fa74178f2a2	Usage (workstation, repo root):
+scripts/verify-ecr-signing-permissions.sh	81d94214c484508e971e5e2c9d168ad9f40b8532	
+scripts/verify-oidc-trust.sh	f830afcf7522b9b848d37f41dd631a2d75789786	Usage: ROLE_NAME=... ECR_REPO=... [GH_REPO=owner/repo] scripts/verify-oidc-trust.sh
+scripts/verify-pack.py	5a965c5d09736b21837caf14db63dc2a5b527cde	Verify a sanitized evidence pack. Usage: python3 verify-pack.py PACK_DIR [--online]
+scripts/verify-vault-k8s-auth.sh	9855c140341ef580295c211bb74ab47c5da9a6db	Usage: VAULT_ADMIN_TOKEN=... scripts/verify-vault-k8s-auth.sh   (run from the repo root)
+scripts/verify-vault-lab.sh	d9c1c59fe942061074398d0f6a280b05358cf20b	Usage: scripts/verify-vault-lab.sh
+scripts/verify-vault-runtime.sh	e27c6b410a0be5fc93997838dd5f5ec387b49095	Usage: VAULT_ADMIN_TOKEN=... APP_PORT=5000 VMOD=vault_secrets scripts/verify-vault-runtime.sh   (repo root)
+scripts/vet-issue.sh	339937586fceab2b23508ca0a94d0ecfba3941a6	Usage: scripts/vet-issue.sh OWNER/REPO NUMBER

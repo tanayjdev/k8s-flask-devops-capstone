@@ -1,0 +1,13 @@
+{
+  "recorded_image_id": "sha256:c4e62600e540b1ffa0ca0f41b2c4077871d0ed1a1bbcd3ae0521da6aaf19cd35",
+  "sbom_source_image_id": "sha256:c4e62600e540b1ffa0ca0f41b2c4077871d0ed1a1bbcd3ae0521da6aaf19cd35",
+  "sbom_manifest_digest": "sha256:dda984a16761c824b7729fa0d3efd60bae07036df0cce2a8a8984b43e27130f4",
+  "matched_on": "imageID",
+  "syft_image": "anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+  "syft_version": "1.57.2",
+  "spdx_version": "SPDX-2.3",
+  "package_count": 138,
+  "generated_at": "2026-12-22T09:46:59Z",
+  "source_kind": "docker-archive",
+  "format": "spdx-json"
+}

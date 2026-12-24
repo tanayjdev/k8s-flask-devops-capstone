@@ -1,0 +1,14 @@
+# Lab identity for the Flask app's Vault login (Days 12-14). Contains no secrets.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: flask-app
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: flask-app
+  namespace: flask-app
+# The app never calls the Kubernetes API, so no API token is mounted by default.
+# Day 13 projects an explicit token whose audience is "vault".
+automountServiceAccountToken: false

@@ -1,0 +1,40 @@
+{
+  "schema": "devsecops-release-evidence/1",
+  "repository": "tanayjdev/k8s-flask-devops-capstone",
+  "commit": "a5734da7c8ace00e53e9bfd4273d13b995db8462",
+  "run_id": "51025746541",
+  "run_url": "https://github.com/tanayjdev/k8s-flask-devops-capstone/actions/runs/51025746541",
+  "image": {
+    "ecr_tag": "a5734da7c8ace00e53e9bfd4273d13b995db8462",
+    "ecr_digest": "sha256:13fa625a25c423bdd9d71c845f6a99865c8a2a55d0b34a9b1c87b87171e7a197",
+    "image_id": "sha256:c4e62600e540b1ffa0ca0f41b2c4077871d0ed1a1bbcd3ae0521da6aaf19cd35",
+    "manifest_bound_via": "config-digest"
+  },
+  "sbom": {
+    "format": "spdx-json",
+    "spdx_version": "SPDX-2.3",
+    "sha256": "7cc7af066c801884e4990e0eab03171dc6879becec519f37296de9572efb58d9",
+    "binding_sha256": "5fa4af623737ece7c2a233e5d18e22e3e9a9be077768c3b9fec91371a7701fc6",
+    "package_count": 138,
+    "syft_image": "anchore/syft@sha256:e97e20b6e6d1699c60296b66ab337941724f9bd06ac279d893eda89601fc4b2a",
+    "syft_version": "1.57.2",
+    "recorded_image_id": "sha256:c4e62600e540b1ffa0ca0f41b2c4077871d0ed1a1bbcd3ae0521da6aaf19cd35",
+    "matched_on": "imageID",
+    "check_result": "RESULT: 18 PASS / 0 FAIL"
+  },
+  "signature": {
+    "signed": true,
+    "verified_in_ci": true,
+    "transparency_log_index": "4543848810",
+    "certificate_identity": "https://github.com/tanayjdev/k8s-flask-devops-capstone/.github/workflows/devsecops-ci.yml@refs/heads/main",
+    "issuer": "https://token.actions.githubusercontent.com"
+  },
+  "chain": [
+    "image ID recorded before the Trivy scan",
+    "SBOM source identity equals that image ID",
+    "publish loaded the same image ID before any AWS call",
+    "pushed manifest bound to that image ID before signing",
+    "exact digest signed and the signature verified in CI"
+  ],
+  "generated_at": "2026-12-22T09:47:52Z"
+}
