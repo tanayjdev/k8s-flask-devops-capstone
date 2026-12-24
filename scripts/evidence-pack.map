@@ -42,3 +42,4 @@
 09-logs/execution-log.md|docs/december-2026/execution-log.md|sanitize
 09-logs/evidence-index.md|docs/december-2026/evidence-index.md|sanitize
 screenshots/README.md|docs/december-2026/evidence-pack-screenshots.md|sanitize
+01-pipeline-design/ci-architecture.md|docs/december-2026/ci-architecture.md|sanitize
