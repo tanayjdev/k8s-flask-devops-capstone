@@ -36,7 +36,7 @@ EXPECTED_FILES = (
     "README.md", "SANITIZATION.md", "REPRODUCE.md", "PACK.json", "SHA256SUMS", "repo-tree.txt", "tools.tsv",
     "source-map.tsv", "allow.tsv", "tools/verify-pack.py", "tools/packlib.py", "screenshots/README.md",
     "01-pipeline-design/ci-design.md", "01-pipeline-design/action-pins.md", "01-pipeline-design/tool-pins.md",
-    "01-pipeline-design/ci-hardening-review.md",
+    "01-pipeline-design/ci-hardening-review.md", "01-pipeline-design/ci-architecture.md",
     "02-oidc/iam-oidc-trust.md", "02-oidc/oidc-failure-test.md",
     "02-oidc/iam/oidc-trust-policy.sanitized.json", "02-oidc/iam/ecr-push-policy.sanitized.json",
     "03-trivy/trivy-local-test.md", "03-trivy/trivy-no-push-test.md",

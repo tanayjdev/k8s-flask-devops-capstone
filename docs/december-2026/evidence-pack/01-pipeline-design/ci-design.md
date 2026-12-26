@@ -1,6 +1,6 @@
 # CI Design: Flask Capstone (Build -> Trivy -> OIDC -> ECR)
 
-Status: DESIGN. Implemented on Days 3, 5, 7. Proven by tests on Days 8, 10, 17.
+Status: FINAL (as built). The as-built description, with generated tables, is docs/december-2026/ci-architecture.md; section 12 lists what changed since this design.
 Repository: github.com/tanayjdev/k8s-flask-devops-capstone
 
 ## 1. Goal and non-goals
@@ -126,3 +126,12 @@ ECR baseline at design time: 0 images (re-measure right before Day 10).
 
 ## 11. Stretch extension as built (Day 22)
 The Section 1 extension point is now implemented: build-scan stays the only gate, sbom and publish both need it, publish signs and verifies the pushed digest after the push and binds it to the scanned image ID (S6c), and an evidence job ties the SBOM, digest and verified signature into one record. Details, evidence and limits: docs/december-2026/ci-stretch-integration.md. Day 25 finalizes this document.
+
+## 12. Differences between this design and the as-built pipeline
+| Design | As built | Where |
+|--------|----------|-------|
+| Six stages S1 to S6 in two jobs | plus sbom and evidence jobs; publish gained S6b-S9b | ci-architecture.md |
+| Role permissions: push only | two read actions added for verification | iam-oidc-trust.md |
+| Stretch steps attach after push | enforced by job graph | check-signing-stage.py |
+| ECR count rises by 1 | rises by 2 (image + signature) | cosign-signing-stage.md |
+| OIDC exact match | unchanged, re-proven live | verify-oidc-trust.sh |

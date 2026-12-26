@@ -18,7 +18,7 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E12 | 18 | SBOM (SPDX JSON, bound to the scanned image) and generation notes | docs/december-2026/sbom-generation.md, docs/december-2026/sbom/ | yes | CAPTURED |
 | E13 | 20 | Cosign verification (exact digest, workflow identity constraints, negative matrix) | docs/december-2026/cosign-verification.md | yes | CAPTURED |
 | E14 | 23 | End-to-end regression (clean run, step matrix, order, secret review, cross-reference, fresh clone) | docs/december-2026/end-to-end-regression.md, docs/december-2026/regression-evidence/ | yes | CAPTURED |
-| E15 | 24 | Evidence pack | docs/december-2026/evidence-pack/ | yes | PLANNED |
+| E15 | 24 | Sanitized evidence pack (manifest, verifier, redaction record, screenshots) | docs/december-2026/evidence-pack/ | yes | CAPTURED |
 | E16 | 3  | Workflow skeleton | .github/workflows/devsecops-ci.yml | n/a | CAPTURED |
 | E17 | 4  | Pin resolver and checker scripts | scripts/resolve-action-pin.sh, scripts/check-action-pins.sh | n/a | CAPTURED |
 | E18 | 5  | Build-and-scan stage, Dockerfile base guard, local Trivy runner | .github/workflows/devsecops-ci.yml, scripts/check-dockerfile-base.sh, scripts/trivy-local.sh | n/a | CAPTURED |
@@ -45,3 +45,6 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E39 | 22 | Integrated stretch CI (SBOM, signing, in-CI verification, evidence record) | .github/workflows/devsecops-ci.yml, docs/december-2026/ci-stretch-integration.md, docs/december-2026/release-evidence/ | yes | CAPTURED |
 | E40 | 22 | Stretch integration tooling: evidence script and tests, step rehearsal, order proof, ECR-actions measurement, static checker | scripts/release-evidence.sh, scripts/test-release-evidence.sh, scripts/run-step.py, scripts/ci-order-proof.sh, scripts/ecr-actions-used.sh, scripts/check-signing-stage.py | n/a | CAPTURED |
 | E41 | 23 | Regression tooling: step matrix, secret scanner and self-test, cross-reference, fresh-clone check | scripts/e2e-step-matrix.py, scripts/scan-for-secrets.sh, scripts/test-scan-for-secrets.sh, scripts/e2e-xref.py, scripts/e2e-fresh-clone.sh | n/a | CAPTURED |
+| E42 | 24 | Evidence-pack tooling and build record | scripts/packlib.py, scripts/verify-pack.py, scripts/build-evidence-pack.py, scripts/test-evidence-pack.py, scripts/evidence-pack.map, docs/december-2026/evidence-pack-build.md | yes | CAPTURED |
+| E43 | 25 | Final Vault lab guide and final CI architecture (generated tables, checked against code and pins) | secrets/README.md, docs/december-2026/ci-architecture.md, docs/december-2026/ci-design.md | yes | CAPTURED |
+| E44 | 25 | Lab reproduction from a fresh clone (empty environment) and the lab scripts | docs/december-2026/lab-reproduction.md, scripts/lab-up.sh, scripts/lab-down.sh, scripts/check-docs.py, scripts/gen-ci-architecture.py | yes | CAPTURED |
