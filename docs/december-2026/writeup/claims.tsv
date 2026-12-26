@@ -1,0 +1,34 @@
+# id|meaning|file inside the evidence pack|string that must appear in that file|allowed figures
+C01|Every job after the scan job needs it, so nothing downstream starts when the Trivy gate fails.|01-pipeline-design/ci-architecture.md|Every job after build-scan lists build-scan in needs|-
+C02|OIDC permission exists in exactly one job; the scan step and other third-party steps in the scan job cannot request a cloud token.|01-pipeline-design/ci-architecture.md|id-token write exists in exactly one job|-
+C03|In the final run, platform step timestamps show the Trivy step finishing before AWS authentication started.|07-validation/end-to-end-regression.md|the Trivy step completed before AWS authentication started|14
+C04|A deliberately vulnerable image on a throwaway branch failed Trivy, publish never started, and the ECR digest set was identical before and after.|03-trivy/trivy-no-push-test.md|identical to before|-
+C05|The CI role trusts one audience and one subject (this repository, main) exactly, with no wildcard; a live verifier passed 17 of 17 checks.|02-oidc/iam-oidc-trust.md|RESULT: 17 PASS / 0 FAIL|17
+C06|A near-miss OIDC subject was rejected at authentication, nothing was pushed, and restoring the exact policy let the pipeline push again.|02-oidc/oidc-failure-test.md|A near-miss sub is rejected by exact matching|-
+C07|The workflow files contain no static AWS credential names (a workflow audit passed with 0 failing checks).|01-pipeline-design/ci-hardening-review.md|RESULT: 0 failing check(s)|-
+C08|Every GitHub Action in the workflow is pinned to a verified 40-character commit SHA.|01-pipeline-design/action-pins.md|every action in .github/workflows is referenced by a full 40-character commit SHA|40
+C09|Only the commit SHA is pushed as a tag, into a repository configured for immutable tags.|04-ecr/ecr-push-evidence.md|Tag mutability set to: IMMUTABLE|-
+C10|The first gated push created one image carrying one tag.|04-ecr/ecr-push-evidence.md|Tags on that image: exactly one|-
+C11|In a local kind lab a Flask pod logs in to Vault with its Kubernetes ServiceAccount token (audience vault) and reads a test secret at runtime; no Vault token is stored in the image, a manifest or a Kubernetes Secret.|05-vault/kubernetes-auth.md|No Vault token is stored in the image|-
+C12|Wrong identities (the default ServiceAccount, the same name in another namespace, a wrong audience, no token) were rejected with distinct error categories.|05-vault/vault-runtime-validation.md|ERROR:auth_denied|-
+C13|The secret value did not appear in any captured log or in Git.|05-vault/vault-runtime-validation.md|No secret value, JWT or Vault token appeared in any captured log|-
+C14|The secret value was absent from the container env and the deployment spec.|07-validation/integration-test-record.md|value absent from logs, env, spec, Git|-
+C15|With Vault unreachable the app failed closed, stayed Ready without restarting, and recovered without a redeploy.|05-vault/vault-runtime-validation.md|fails closed|-
+C16|An SPDX JSON SBOM is generated offline from the exact scanned image tarball by a digest-pinned Syft container and checked against the image ID recorded before the scan.|06-supply-chain/sbom-generation.md|Identity binding|-
+C17|The pipeline signs the pushed image digest (not the tag) keylessly with the workflow's GitHub OIDC identity; no long-lived signing key exists.|06-supply-chain/cosign-signing-stage.md|ephemeral|-
+C18|The signature is verified by digest under constrained workflow identity, in CI and from a workstation; images pushed before signing existed fail verification.|06-supply-chain/cosign-verification.md|does not vouch for any other digest|-
+C19|One clean end-to-end run was examined step by step: every declared step ran and succeeded (36 of 36 checks).|07-validation/end-to-end-regression.md|RESULT: 36 PASS / 0 FAIL|36
+C20|The run log, SBOM, evidence artifacts and image were reviewed for secrets; scanner self-tests catch ten planted canaries.|07-validation/end-to-end-regression.md|scanner self-tests catch all ten planted canaries|10
+C21|One image digest agreed across the workflow log (twice), ECR API, registry resolution and evidence record.|07-validation/end-to-end-regression.md|digest: workflow log (twice), ECR API, registry resolution and evidence all agree|-
+C22|The sanitized evidence pack can be verified offline and rebuilt byte for byte from its source commit.|README.md|rebuilds it byte for byte|-
+C23|Four dated open-source exploration sessions were completed and one good-first-issue was vetted and shortlisted; it was not claimed.|08-oss/oss-notes-summary.md|Not claimed and not started|-
+C24|Test documents record their hypotheses before the runs.|07-validation/must-validation-checklist.md|Hypotheses (written before any run)|-
+L01|The Vault part is a lab: dev-mode Vault, in-memory storage, a known root token, no TLS; not a production configuration.|05-vault/README.md|not a production configuration|-
+L02|Signing is not atomic with the push, so an unsigned image can exist in ECR; deploy-time verification is still needed.|01-pipeline-design/ci-architecture.md|Signing is not atomic with the push|-
+L03|The SBOM is tied to the digest by an unsigned workflow record, not a signed attestation.|06-supply-chain/ci-stretch-integration.md|unsigned workflow record|-
+L04|A signature shows which workflow signed which digest, not that the code is safe; every step in the signing job is part of the trust boundary.|01-pipeline-design/ci-architecture.md|A signature proves which workflow signed which digest, not that the code is safe|-
+L05|Digests differ on every run; this work does not show reproducible builds.|07-validation/end-to-end-regression.md|Reproducible builds|-
+L06|Pattern scans find known credential shapes, not every secret; the secret review also relied on human reading.|07-validation/end-to-end-regression.md|That the review found everything|-
+L07|One healthy run and one run per negative test is a small sample; Sigstore, GitHub and AWS outages were not tested.|07-validation/end-to-end-regression.md|one healthy run is one sample|-
+L08|Shortlisting an open-source issue is not contributing; no pull request exists.|08-oss/oss-notes-summary.md|No pull request exists|-
+C25|My own Vault client failed two checks in the validation suite before hardening.|05-vault/vault-runtime-validation.md|RESULT: 12 PASS / 2 FAIL|12,2
