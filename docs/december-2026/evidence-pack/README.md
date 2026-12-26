@@ -1,9 +1,9 @@
 # DevSecOps Evidence Pack: December 2026
 
 Repository: https://github.com/tanayjdev/k8s-flask-devops-capstone
-Built from commit: 5cf7d138d5ef3ecb3d47e375fbed86beb12717d1
-Built on (UTC): 2026-12-24
-Manual review: COMPLETED on 2026-12-24 by tanayjdev
+Built from commit: a96c2783afaa487fa87ca8ae8f5711b3ec0ebe81
+Built on (UTC): 2026-12-26
+Manual review: COMPLETED on 2026-12-26 by tanayjdev
 
 A sanitized, self-verifying record of a Flask + Kubernetes (kind) + AWS ECR DevSecOps pipeline. Everything marked lab is a
 local, dev-mode experiment and not a production configuration. The pack is a deterministic function of committed sources
@@ -24,7 +24,7 @@ local, dev-mode experiment and not a production configuration. The pack is a det
 
 | Topic | Folder | What it shows | Key files |
 |-------|--------|---------------|-----------|
-| Design and hardening | 01-pipeline-design/ | Trivy runs before AWS authentication by design; every action is pinned to a verified 40-character SHA; a hardening review | ci-design.md, action-pins.md, tool-pins.md, ci-hardening-review.md |
+| Design and hardening | 01-pipeline-design/ | Trivy runs before AWS authentication by design; every action is pinned to a verified 40-character SHA; a hardening review | ci-architecture.md, ci-design.md, action-pins.md, tool-pins.md, ci-hardening-review.md |
 | OIDC trust | 02-oidc/ | The CI role trusts one repository and one ref (exact aud and sub, no wildcard); a near-miss subject was rejected, diagnosed and fixed | iam-oidc-trust.md, iam/*.json, oidc-failure-test.md |
 | Fail-closed scanning | 03-trivy/ | A deliberately vulnerable image failed Trivy, publish never started, and no tag or digest reached ECR | trivy-local-test.md, trivy-no-push-test.md |
 | Gated push | 04-ecr/ | The first push used OIDC, only the commit-SHA tag and an immutable repository, and added exactly one image | ecr-push-evidence.md |
@@ -72,7 +72,7 @@ See SANITIZATION.md: the policy, every redaction count by file, the screenshot h
 ## Limits
 
 - Sanitized, not complete: raw logs, image tarballs and workflow artifacts that expire are not included; excerpts are inside the documents.
-- The Vault setup is dev mode in a local cluster (in-memory storage, known root token, no TLS); secrets/README.md (05-vault/README.md) is a draft until the documentation day.
+- The Vault setup is dev mode in a local cluster (in-memory storage, known root token, no TLS); 05-vault/README.md is the final lab guide (rebuild the lab with scripts/lab-up.sh).
 - One healthy run is one sample. A signature proves which workflow signed which digest, not that the code is safe.
 - Screenshots were checked by metadata stripping, OCR (when recorded) and a human review, which cannot be exhaustive.
 - Public identifiers (repository, GitHub login, commit SHAs, run ids, digests, region, resource names) are kept on purpose; see SANITIZATION.md.

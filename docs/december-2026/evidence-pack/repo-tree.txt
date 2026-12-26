@@ -18,6 +18,7 @@ debugging-log/README.md
 debugging-log/k8s-waits.sh
 debugging-log/october/README.md
 docs/december-2026/action-pins.md
+docs/december-2026/ci-architecture.md
 docs/december-2026/ci-design.md
 docs/december-2026/ci-hardening-review.md
 docs/december-2026/ci-stretch-integration.md
@@ -26,6 +27,7 @@ docs/december-2026/cosign-verification.md
 docs/december-2026/ecr-push-evidence.md
 docs/december-2026/end-to-end-regression.md
 docs/december-2026/evidence-index.md
+docs/december-2026/evidence-pack-build.md
 docs/december-2026/evidence-pack-screenshots.md
 docs/december-2026/execution-log.md
 docs/december-2026/exit-gate.md
@@ -34,6 +36,7 @@ docs/december-2026/iam-oidc-trust.md
 docs/december-2026/iam/ecr-push-policy.sanitized.json
 docs/december-2026/iam/oidc-trust-policy.sanitized.json
 docs/december-2026/integration-test-record.md
+docs/december-2026/lab-reproduction.md
 docs/december-2026/must-validation-checklist.md
 docs/december-2026/oidc-failure-test.md
 docs/december-2026/oss-notes-summary.md
@@ -166,6 +169,7 @@ scripts/audit-workflows.py
 scripts/build-evidence-pack.py
 scripts/check-action-pins.sh
 scripts/check-dockerfile-base.sh
+scripts/check-docs.py
 scripts/check-no-signing-keys.sh
 scripts/check-oss-notes.sh
 scripts/check-signing-stage.py
@@ -178,9 +182,12 @@ scripts/e2e-xref.py
 scripts/ecr-actions-used.sh
 scripts/evidence-pack.allow
 scripts/evidence-pack.map
+scripts/gen-ci-architecture.py
 scripts/install-cosign-local.sh
 scripts/integration-legs.sh
 scripts/issue-activity.sh
+scripts/lab-down.sh
+scripts/lab-up.sh
 scripts/must-validation.sh
 scripts/oidc-set-trust-sub.sh
 scripts/oss-sandbox-run.sh
@@ -216,6 +223,7 @@ secrets/k8s/flask-deployment.yaml
 secrets/k8s/flask-namespace-sa.yaml
 secrets/kind-vault-lab.yaml
 secrets/kubernetes-auth.md
+secrets/lab.env
 secrets/vault-setup.md
 secrets/vault-values-dev.yaml
 secrets/vault/flask-app-read.hcl
