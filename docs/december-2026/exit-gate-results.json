@@ -1,0 +1,772 @@
+{
+  "evaluated_at": "2026-12-26 11:22Z",
+  "evaluated_commit": "6a03333d23e7dcbc04468861f186bd1c8a1c228b",
+  "full_suite": true,
+  "gates": [
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "every uses: line in every workflow is a recorded 40-character SHA",
+          "detail": "OK: all uses: lines are SHA-pinned and recorded",
+          "id": "G01.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "each recorded pin still resolves to the same commit upstream today",
+          "detail": "RESULT: 9 PASS / 0 FAIL",
+          "id": "G01.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the pin record lists at least 7 actions and no unfinished browser check",
+          "detail": "exit 0, no output",
+          "id": "G01.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "no mutable action reference (@vN, @main, @master, @latest) in any workflow",
+          "detail": "exit 0, no output",
+          "id": "G01.4",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E04",
+        "E17",
+        "E24"
+      ],
+      "group": "Must",
+      "id": "G01",
+      "title": "Actions pinned to verified 40-char SHAs"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "every FROM line of the Dockerfile is python:3.x-slim",
+          "detail": "OK: all FROM lines are python:3.x-slim",
+          "id": "G02.1",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the workflow asserts the base image before it builds",
+          "detail": "exit 0, no output",
+          "id": "G02.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "headline run: the base-image assertion step succeeded",
+          "detail": "S2a assert base image is python:3.x-slim: success",
+          "id": "G02.3",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E18",
+        "E19"
+      ],
+      "group": "Must",
+      "id": "G02",
+      "title": "Local Docker build uses python:3.x-slim"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "workflow audit: Trivy exit-code 1 and CRITICAL,HIGH, before upload and publish, no AWS inside build-scan",
+          "detail": "RESULT: 0 failing check(s) across 2 workflow file(s)",
+          "id": "G03.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "headline run: platform timestamps show Trivy finished before AWS authentication started",
+          "detail": "RESULT: 14 PASS / 0 FAIL",
+          "id": "G03.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "headline run: the Trivy step succeeded in the credential-free job",
+          "detail": "S3 Trivy scan (fail-closed, CRITICAL and HIGH): success",
+          "id": "G03.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "Day 5 evidence: a known-vulnerable local image made Trivy exit non-zero",
+          "detail": "exit 0, no output",
+          "id": "G03.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "Day 10 evidence: the vulnerable-image run left the ECR digest set identical",
+          "detail": "exit 0, no output",
+          "id": "G03.5",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E07",
+        "E18",
+        "E19",
+        "E23"
+      ],
+      "group": "Must",
+      "id": "G03",
+      "title": "Trivy fails closed on CRITICAL,HIGH before AWS/ECR"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "live IAM trust: exact aud and sub, one repository, no wildcards",
+          "detail": "RESULT: 17 PASS / 0 FAIL",
+          "id": "G04.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "no static AWS credential name in any workflow",
+          "detail": "exit 0, no output",
+          "id": "G04.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "no AWS-style secret in GitHub",
+          "detail": "exit 0, no output",
+          "id": "G04.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the CI role's permissions are the designed set (simulation included)",
+          "detail": "RESULT: 9 PASS / 0 FAIL",
+          "id": "G04.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the committed trust JSON uses exact matching and has no wildcard",
+          "detail": "exit 0, no output",
+          "id": "G04.5",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E05",
+        "E06",
+        "E20",
+        "E23"
+      ],
+      "group": "Must",
+      "id": "G04",
+      "title": "AWS OIDC restricted by sub and aud; no static AWS keys"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "the ECR repository's tags are IMMUTABLE (live)",
+          "detail": "exit 0, no output",
+          "id": "G05.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "ECR review: every pipeline image has one commit-SHA tag, is explained by a successful run on main, none exists for a failed-test commit",
+          "detail": "RESULT: 11 PASS / 0 FAIL",
+          "id": "G05.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "workflow: one docker push, a 40-hex tag guard, publish needs build-scan, no latest tag",
+          "detail": "exit 0, no output",
+          "id": "G05.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "headline run: the push step succeeded",
+          "detail": "S6 tag and push (commit SHA tag only): success",
+          "id": "G05.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "Day 7 evidence: the first gated push created one image with one tag",
+          "detail": "exit 0, no output",
+          "id": "G05.5",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E21",
+        "E11",
+        "E33"
+      ],
+      "group": "Must",
+      "id": "G05",
+      "title": "ECR push uses immutable github.sha tag, only after scan passes"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "Day 8 document is complete: hypothesis, change, diagnosis, fix, recovery",
+          "detail": "exit 0, no output",
+          "id": "G06.1",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "Day 8 evidence: the corrected trust passed the live verifier",
+          "detail": "exit 0, no output",
+          "id": "G06.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "Day 17 re-run (case-variant subject): publish failed at the OIDC step, login and push skipped",
+          "detail": "run 49100248438: publish=failure, S4=failure, S5=skipped, S6=skipped",
+          "id": "G06.3",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E06",
+        "E11",
+        "E22"
+      ],
+      "group": "Must",
+      "id": "G06",
+      "title": "OIDC mismatch test diagnosed, fixed, documented"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "no ECR image exists for any commit of a failed test (live)",
+          "detail": "4 failed-test commits have no image",
+          "id": "G07.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "the vulnerable-image runs of Days 10, 17 and 22: build-scan failed and every other job was skipped",
+          "detail": "3 vulnerable-image runs: build-scan failed and every other job was skipped",
+          "id": "G07.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "Day 10 and Day 17 documents record the unchanged digest sets",
+          "detail": "exit 0, no output",
+          "id": "G07.3",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E07",
+        "E11",
+        "E33"
+      ],
+      "group": "Must",
+      "id": "G07",
+      "title": "Vulnerable-image test fails at Trivy and proves no ECR push"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "Kubernetes Auth: role, policy, login enforcement (live)",
+          "detail": "RESULT: 12 PASS / 21 FAIL",
+          "id": "G08.1",
+          "status": "fail"
+        },
+        {
+          "core": true,
+          "desc": "runtime: the app reads the secret; the value is absent from logs, environment, spec and Git (live)",
+          "detail": "FAIL cannot read the test secret as admin (is it stored in Vault?)",
+          "id": "G08.2",
+          "status": "fail"
+        },
+        {
+          "core": false,
+          "desc": "lab verifier under an empty environment (no cloud variables)",
+          "detail": "RESULT: 13 PASS / 0 FAIL",
+          "id": "G08.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "client unit tests against a fake Vault",
+          "detail": "OK",
+          "id": "G08.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "recorded: the failure suite passed 30 of 30 and the lab was rebuilt from a fresh clone",
+          "detail": "exit 0, no output",
+          "id": "G08.5",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "no Vault token, token variable or dev-token literal in application code or manifests",
+          "detail": "exit 0, no output",
+          "id": "G08.6",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the full unauthorized-access, invalid-secret and outage suite (live, about 7 minutes)",
+          "detail": "FAIL cannot read secret/flask-app/config as admin (Vault restarted? re-run the setup script and store the secret)",
+          "id": "G08.7",
+          "status": "fail"
+        }
+      ],
+      "evidence": [
+        "E08",
+        "E09",
+        "E26",
+        "E27",
+        "E28",
+        "E44"
+      ],
+      "group": "Must",
+      "id": "G08",
+      "title": "Vault in local kind with Kubernetes Auth retrieves runtime secret without logging it"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "four dated session notes, one shortlisted issue (checked live), a recorded decision, no claim made",
+          "detail": "RESULT: 19 PASS / 2 FAIL",
+          "id": "G09.1",
+          "status": "fail"
+        },
+        {
+          "core": false,
+          "desc": "the four-session summary is complete",
+          "detail": "exit 0, no output",
+          "id": "G09.2",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E03",
+        "E24",
+        "E29",
+        "E38",
+        "E10"
+      ],
+      "group": "Must",
+      "id": "G09",
+      "title": "Four OSS sessions completed; one good-first-issue shortlisted"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "the committed SBOM of the headline release validates against its recorded image ID",
+          "detail": "RESULT: 18 PASS / 0 FAIL",
+          "id": "G10.1",
+          "status": "fail"
+        },
+        {
+          "core": false,
+          "desc": "the Syft container pin in the workflow equals the verified record",
+          "detail": "OK: workflow tool pins (Syft digest, Cosign release) match the verified records",
+          "id": "G10.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "headline run: the SBOM generation step succeeded",
+          "detail": "SB2 generate and validate the SBOM (offline, digest-pinned Syft): success",
+          "id": "G10.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "evidence-record tests (a tampered or mismatched SBOM cannot produce a record)",
+          "detail": "RESULT: 10 PASS / 0 FAIL",
+          "id": "G10.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the SBOM document is complete",
+          "detail": "exit 0, no output",
+          "id": "G10.5",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E12",
+        "E34",
+        "E39"
+      ],
+      "group": "Stretch",
+      "id": "G10",
+      "title": "Syft SBOM generated"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "static design checks of the signing and verification stages",
+          "detail": "RESULT: 33 PASS / 0 FAIL",
+          "id": "G11.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "no long-lived signing key anywhere (tree, history, secrets, variables, workflow)",
+          "detail": "RESULT: 8 PASS / 0 FAIL",
+          "id": "G11.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "headline run: the signing step succeeded",
+          "detail": "S8 sign the pushed digest (keyless, GitHub OIDC identity): success",
+          "id": "G11.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the signing-stage document is complete",
+          "detail": "exit 0, no output",
+          "id": "G11.4",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E35",
+        "E36",
+        "E39"
+      ],
+      "group": "Stretch",
+      "id": "G11",
+      "title": "Cosign keyless signing completed"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "workstation verification of the headline digest under the workflow identity and workflow constraints",
+          "detail": "RESULT: 15 PASS / 0 FAIL",
+          "id": "G12.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "headline run: verification and the negative control both succeeded inside the pipeline",
+          "detail": "S9 verify the signature of the exact pushed digest: success; S9b negative control (a wrong identity must be rejected): success",
+          "id": "G12.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "every ECR commit image verified now: the three release commits are signed, none is unsigned after signing began",
+          "detail": "ValueError: Invalid isoformat string: '1797678673'",
+          "id": "G12.3",
+          "status": "fail"
+        },
+        {
+          "core": false,
+          "desc": "Day 20 document records the negative matrix and the rejected pre-signing images",
+          "detail": "exit 0, no output",
+          "id": "G12.4",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E13",
+        "E37",
+        "E39"
+      ],
+      "group": "Stretch",
+      "id": "G12",
+      "title": "cosign verify succeeded against exact pushed ECR digest"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "pack verifier, offline (15 checks, no credentials)",
+          "detail": "RESULT: 15 PASS / 0 FAIL / 0 SKIP",
+          "id": "G13.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "the committed pack equals a rebuild from its recorded commit, byte for byte",
+          "detail": "CHECK: DIFFERENT (3 files)",
+          "id": "G13.2",
+          "status": "fail"
+        },
+        {
+          "core": false,
+          "desc": "no pack source changed after the pack was built (only the two log snapshots moved)",
+          "detail": "no pack source changed since a96c2783afaa (only the two log snapshots moved)",
+          "id": "G13.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "pack verifier, public tier (GitHub and the transparency log)",
+          "detail": "RESULT: 18 PASS / 0 FAIL / 1 SKIP",
+          "id": "G13.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "pack tooling tests (each planted fault fails its own check)",
+          "detail": "RESULT: 16 PASS / 1 FAIL",
+          "id": "G13.5",
+          "status": "fail"
+        },
+        {
+          "core": false,
+          "desc": "the manual review is attested by the repository owner",
+          "detail": "exit 0, no output",
+          "id": "G13.6",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E15",
+        "E42"
+      ],
+      "group": "Portfolio",
+      "id": "G13",
+      "title": "Sanitized evidence pack"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "documentation agrees with the code, manifests, pins and workflow",
+          "detail": "RESULT: 17 PASS / 0 FAIL",
+          "id": "G14.1",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the documentation checker catches each planted fault",
+          "detail": "RESULT: 8 PASS / 0 FAIL",
+          "id": "G14.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the documents are final: no draft or placeholder marker",
+          "detail": "exit 0, no output",
+          "id": "G14.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the lab reproduction record is complete",
+          "detail": "exit 0, no output",
+          "id": "G14.4",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E43",
+        "E44"
+      ],
+      "group": "Portfolio",
+      "id": "G14",
+      "title": "Final secrets/README.md + CI architecture docs"
+    },
+    {
+      "checks": [
+        {
+          "core": true,
+          "desc": "write-up checker, final mode: claim ledger, figures, links, forbidden phrases, private identifiers",
+          "detail": "RESULT: 22 PASS / 0 FAIL",
+          "id": "G15.1",
+          "status": "pass"
+        },
+        {
+          "core": true,
+          "desc": "the article is live",
+          "detail": "exit 0, no output",
+          "id": "G15.2",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the published text equals the checked text; every link resolves",
+          "detail": "RESULT: 5 PASS / 0 FAIL / 0 SKIP",
+          "id": "G15.3",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the write-up checker catches each planted fault",
+          "detail": "RESULT: 16 PASS / 0 FAIL",
+          "id": "G15.4",
+          "status": "pass"
+        },
+        {
+          "core": false,
+          "desc": "the LinkedIn post is prepared and the publication record is complete",
+          "detail": "exit 0, no output",
+          "id": "G15.5",
+          "status": "pass"
+        }
+      ],
+      "evidence": [
+        "E45",
+        "E46"
+      ],
+      "group": "Portfolio",
+      "id": "G15",
+      "title": "Dev.to write-up + LinkedIn post"
+    }
+  ],
+  "headline": {
+    "commit": "a5734da7c8ace00e53e9bfd4273d13b995db8462",
+    "digest": "sha256:13fa625a25c423bdd9d71c845f6a99865c8a2a55d0b34a9b1c87b87171e7a197",
+    "run_id": "51025746541"
+  },
+  "hygiene": [
+    {
+      "core": false,
+      "desc": "the 29-check gate script (live: AWS, GitHub, Vault lab)",
+      "detail": "RESULT: 26 PASS / 3 FAIL",
+      "id": "H01",
+      "status": "fail"
+    },
+    {
+      "core": false,
+      "desc": "static suites pass on a fresh clone with a scrubbed environment",
+      "detail": "RESULT: 10 PASS / 0 FAIL",
+      "id": "H02",
+      "status": "pass"
+    },
+    {
+      "core": false,
+      "desc": "no credential-shaped string in the tree or in any history",
+      "detail": "exit 0, no output",
+      "id": "H03",
+      "status": "pass"
+    },
+    {
+      "core": false,
+      "desc": "the evidence index lists at least 46 rows and none is PLANNED or PENDING",
+      "detail": "exit 0, no output",
+      "id": "H04",
+      "status": "pass"
+    },
+    {
+      "core": false,
+      "desc": "the pipeline definition is unchanged since the headline run (workflow, Dockerfile, ignore file, dependencies, app and client code)",
+      "detail": "exit 0, no output",
+      "id": "H05",
+      "status": "pass"
+    },
+    {
+      "core": false,
+      "desc": "the January handoff register is valid",
+      "detail": "HANDOFF OK: 9 prerequisites, 12 gaps",
+      "id": "H06",
+      "status": "pass"
+    },
+    {
+      "core": false,
+      "desc": "the live lab secret and the account ID appear in no tracked file and nowhere in the pack",
+      "detail": "exit 1, no output",
+      "id": "H07",
+      "status": "fail"
+    },
+    {
+      "core": false,
+      "desc": "no standalone 12-digit number in the documents or secrets folders",
+      "detail": "exit 0, no output",
+      "id": "H08",
+      "status": "pass"
+    }
+  ],
+  "inventory": [
+    {
+      "commit": "19aaf82fa7b8237d6c4a2fbb92cb740eaef783b4",
+      "digest": "sha256:25d2bf45ecb1",
+      "pushed": "1796736790",
+      "status": "unsigned"
+    },
+    {
+      "commit": "cbc5b532cb943285fc25b8a6fa5b69206803dd4e",
+      "digest": "sha256:0dc3dbb6f3d4",
+      "pushed": "1796737366",
+      "status": "unsigned"
+    },
+    {
+      "commit": "e51450b0abf99e336e5102d22e2c7a99469ed2a5",
+      "digest": "sha256:981617704b10",
+      "pushed": "1796835688",
+      "status": "unsigned"
+    },
+    {
+      "commit": "5b3244191c3c714a6ab4e7d89eddcb0e2a6d7695",
+      "digest": "sha256:fc437a88bd35",
+      "pushed": "1796840379",
+      "status": "unsigned"
+    },
+    {
+      "commit": "add903768bb67c6b1c959dc673878ef774bff8b8",
+      "digest": "sha256:f21a6cac2d52",
+      "pushed": "1797157586",
+      "status": "unsigned"
+    },
+    {
+      "commit": "65c058573c71445de15b5e1429c5eb591252412f",
+      "digest": "sha256:6f09eab5722e",
+      "pushed": "1797159316",
+      "status": "unsigned"
+    },
+    {
+      "commit": "33886c051d43b17e5bbf3d05dceb68a2817a5186",
+      "digest": "sha256:5c26c7fd05db",
+      "pushed": "1797678044",
+      "status": "unsigned"
+    },
+    {
+      "commit": "b4823f57d466b504fcddc94fdb57a05693a2eb6d",
+      "digest": "sha256:434a2a9b8342",
+      "pushed": "1797678673",
+      "status": "signed"
+    },
+    {
+      "commit": "e1d891bb433a69aa0c4ad72895a9f668a968b6a7",
+      "digest": "sha256:ed5714e119b4",
+      "pushed": "1797868350",
+      "status": "signed"
+    },
+    {
+      "commit": "a5734da7c8ace00e53e9bfd4273d13b995db8462",
+      "digest": "sha256:13fa625a25c4",
+      "pushed": "1797932843",
+      "status": "signed"
+    }
+  ],
+  "repository": "tanayjdev/k8s-flask-devops-capstone",
+  "schema": "devsecops-exit-gate/1"
+}

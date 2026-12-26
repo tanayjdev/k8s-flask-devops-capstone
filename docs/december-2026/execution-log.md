@@ -71,3 +71,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 24  | 2026-12-24T07:40Z | DONE  | 5cf7d138d5ef3ecb3d47e375fbed86beb12717d1 | Evidence pack assembled from committed sources; offline verifier 15/15, online verified, rebuild identical; reviewed by tanayjdev |
 | 25  | 2026-12-26T10:05Z | DONE  | 4ff8ba2da6b7e8769b5f60e2f6045e4bf10eb495 | Final Vault guide and CI architecture; docs checks 17/17 (self-test 8/8); lab rebuilt from a fresh clone with an empty environment |
 | 26  | 2026-12-26T10:55Z | DONE  | e9c95583a0f6b020a978ed38e1e614531c9ff5a2 | Article published on Dev.to; post prepared; every block cites the claim ledger; checker 22/22, self-test 16/16, published text checked |
+| 27  | 2026-12-26T11:30Z | DONE  | 6a03333d23e7dcbc04468861f186bd1c8a1c228b | Exit gate evaluated at the commit shown: NOT READY: 4 gate(s) BLOCKED. Tag december-2026-final goes on the merge commit of this change. |

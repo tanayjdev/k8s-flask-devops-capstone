@@ -51,3 +51,4 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E45 | 26 | Dev.to article and LinkedIn post (sources, rendered text, claim ledger, publication record) | docs/december-2026/writeup/ | yes | CAPTURED |
 | E46 | 26 | Write-up checker (claim ledger, forbidden phrases, links, self-test) | scripts/check-writeup.py | n/a | CAPTURED |
 | E47 | 27 | Exit-gate tooling and January handoff register | scripts/exit-gate.py, scripts/recheck-pins.sh, scripts/ecr-inventory.sh, scripts/verify-exit-tag.sh, docs/december-2026/january-handoff.tsv | yes | CAPTURED |
+| E48 | 27 | December exit gate: final report, generated summary, results, handoff register and notes | docs/december-2026/december-exit-gate.md, docs/december-2026/exit-gate.md, docs/december-2026/exit-gate-results.json | yes | CAPTURED |
