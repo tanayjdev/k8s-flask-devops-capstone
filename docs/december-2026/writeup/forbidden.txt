@@ -1,0 +1,28 @@
+\bsecure(d|ly)?\b
+production[- ](ready|grade|quality)
+\bun-?hackable\b
+tamper[- ]?proof
+\bguarantee[sd]?\b
+\b(bullet|fool)proof\b
+\bimpossible\b
+\bcannot be (bypassed|tampered|compromised|forged|spoofed)\b
+\b100\s?(%|percent)
+\bzero[- ](trust|risk|vulnerabilit)
+\b(no|without any) vulnerabilit
+\bvulnerability[- ]free\b
+\b(military|enterprise)[- ]grade\b
+\bbattle[- ]tested\b
+\bindustry[- ]standard\b
+\bproves?\b
+\bproven\b
+\b(prevents|eliminates|ensures) (all|every|any|that no)\b
+\bnever (leak|fail|expos|break)
+\b(fully|completely|totally) (secure|safe|automated|verified|protected)\b
+\bI (contributed|am contributing) to\b
+\bmy (open[- ]source )?contributions? to\b
+\bpen(etration)?[- ]?test(ed|ing)?\b
+\b(certified|compliant|compliance)\b
+\bSOC ?2\b|\bISO ?27001\b
+\bno static (aws )?(keys|credentials) (exist|anywhere)\b
+\bzero static\b
+\bsupply[- ]chain (is|are) (secure|safe|protected)\b

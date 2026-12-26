@@ -48,3 +48,5 @@ Every PASS in exit-gate.md must point to a row here. Evidence is sanitized: no a
 | E42 | 24 | Evidence-pack tooling and build record | scripts/packlib.py, scripts/verify-pack.py, scripts/build-evidence-pack.py, scripts/test-evidence-pack.py, scripts/evidence-pack.map, docs/december-2026/evidence-pack-build.md | yes | CAPTURED |
 | E43 | 25 | Final Vault lab guide and final CI architecture (generated tables, checked against code and pins) | secrets/README.md, docs/december-2026/ci-architecture.md, docs/december-2026/ci-design.md | yes | CAPTURED |
 | E44 | 25 | Lab reproduction from a fresh clone (empty environment) and the lab scripts | docs/december-2026/lab-reproduction.md, scripts/lab-up.sh, scripts/lab-down.sh, scripts/check-docs.py, scripts/gen-ci-architecture.py | yes | CAPTURED |
+| E45 | 26 | Dev.to article and LinkedIn post (sources, rendered text, claim ledger, publication record) | docs/december-2026/writeup/ | yes | CAPTURED |
+| E46 | 26 | Write-up checker (claim ledger, forbidden phrases, links, self-test) | scripts/check-writeup.py | n/a | CAPTURED |

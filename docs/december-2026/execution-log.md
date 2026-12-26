@@ -70,3 +70,4 @@ Logged at (UTC): 2026-12-07T12:24Z
 | 23  | 2026-12-22T09:50Z | DONE  | a5734da7c8ace00e53e9bfd4273d13b995db8462 | Clean regression run: 4/4 jobs, order proof, cross-reference, fresh clone, three signed images verified |
 | 24  | 2026-12-24T07:40Z | DONE  | 5cf7d138d5ef3ecb3d47e375fbed86beb12717d1 | Evidence pack assembled from committed sources; offline verifier 15/15, online verified, rebuild identical; reviewed by tanayjdev |
 | 25  | 2026-12-26T10:05Z | DONE  | 4ff8ba2da6b7e8769b5f60e2f6045e4bf10eb495 | Final Vault guide and CI architecture; docs checks 17/17 (self-test 8/8); lab rebuilt from a fresh clone with an empty environment |
+| 26  | 2026-12-26T10:55Z | DONE  | e9c95583a0f6b020a978ed38e1e614531c9ff5a2 | Article published on Dev.to; post prepared; every block cites the claim ledger; checker 22/22, self-test 16/16, published text checked |
