@@ -26,4 +26,4 @@
 - Neither PVC/PV nor PostgreSQL was deleted, recreated, or mutated.
 
 ## 5. Terraform Native S3 Locking Gate (`/workspaces/aws-automation`)
-- Repo `/workspaces/aws-automation` (`main`, `bf3eb7d`), `Terraform v1.15.6`, AWS caller identity `464975960111` (`tanay-boto3-user`) checked; migration is `DEFERRED` (no root `.tfstate` found in root directory; DynamoDB lock table not deleted).
+- Repo `/workspaces/aws-automation` (`main`, `bf3eb7d`), `Terraform v1.15.6`, AWS caller identity `<AWS_ACCOUNT_ID>` (`tanay-boto3-user`) checked; migration is `DEFERRED` (no root `.tfstate` found in root directory; DynamoDB lock table not deleted).

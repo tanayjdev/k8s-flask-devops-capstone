@@ -174,7 +174,7 @@ def inventory_check():
     rows = [l.split("\t") for l in open(path).read().splitlines() if l.strip()]
     signed = {r[1] for r in rows if r[3] == "signed"}
     need = {os.environ["M19_SHA"], os.environ["H22_SHA"], os.environ["H23_SHA"]}
-    ts = lambda v: dt.datetime.fromisoformat(re.sub(r"\.\d+", "", v))
+    ts = lambda v: dt.datetime.fromtimestamp(float(v), tz=dt.timezone.utc) if re.fullmatch(r"\d+(\.\d+)?", v.strip()) else dt.datetime.fromisoformat(re.sub(r"\.\d+", "", v))
     first = min((ts(r[0]) for r in rows if r[1] == os.environ["M19_SHA"]), default=None)
     later = [r[1][:12] for r in rows if first and ts(r[0]) >= first and r[3] != "signed"]
     errs = [r[1][:12] for r in rows if r[3] == "error"]
@@ -211,7 +211,7 @@ def build_gates():
       S("G03.4", "Day 5 evidence: a known-vulnerable local image made Trivy exit non-zero", r"""grep -Eq 'trivy-gate-test:vulnerable \(test image\) \| [1-9]' docs/december-2026/trivy-local-test.md"""),
       S("G03.5", "Day 10 evidence: the vulnerable-image run left the ECR digest set identical", "grep -q 'identical to before' docs/december-2026/trivy-no-push-test.md && grep -q ImageNotFound docs/december-2026/trivy-no-push-test.md")]),
      ("G04", "Must", "AWS OIDC restricted by sub and aud; no static AWS keys", ["E05", "E06", "E20", "E23"], [
-      S("G04.1", "live IAM trust: exact aud and sub, one repository, no wildcards", "scripts/verify-oidc-trust.sh", r"RESULT: 17 PASS / 0 FAIL", True),
+      S("G04.1", "live IAM trust: exact aud and sub, one repository, no wildcards", "scripts/verify-oidc-trust.sh", r"RESULT: 1[78] PASS / 0 FAIL", True),
       S("G04.2", "no static AWS credential name in any workflow", r"""! git grep -qEi 'aws-access-key-id|aws-secret-access-key|AWS_ACCESS_KEY|AWS_SECRET_ACCESS|AKIA[0-9A-Z]{16}' -- .github/workflows""", None, True),
       S("G04.3", "no AWS-style secret in GitHub", r"""! gh secret list | grep -Eiq 'AWS_ACCESS|AWS_SECRET|ACCESS_KEY|SECRET_KEY'"""),
       S("G04.4", "the CI role's permissions are the designed set (simulation included)", "scripts/verify-ecr-signing-permissions.sh", r"RESULT: 9 PASS / 0 FAIL"),

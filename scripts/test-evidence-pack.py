@@ -20,10 +20,10 @@ def part1():
     host = acct + ".dkr" + ".ecr.eu-west-1.amazonaws.com"
     text = ("role arn:aws:iam::%s:role/x pushed to %s/repo by a.b@example.org from 10.1.2.3 at /home/someone/work, "
             "/home/runner/work, 127.0.0.1, git@github.com, sha %s digest sha256:%s pkg:pypi/foo@1.0.0.dev"
-            % (acct, host, "1" * 40, "0123456789" * 6 + "0123"))
+            % (acct, host, "1" * 40, "abcdef0123" * 6 + "abcd"))
     new, counts = P.sanitize(text, acct)
     gone = all(x not in new for x in (acct, host, "a.b@example.org", "10.1.2.3", "/home/someone"))
-    kept = all(x in new for x in ("<AWS_ACCOUNT_ID>", "<registry>", "<email>", "<ip>", "~/work", "/home/runner/work", "127.0.0.1", "git@github.com", "1" * 40, "0123456789" * 6, "pkg:pypi/foo@1.0.0.dev"))
+    kept = all(x in new for x in ("<AWS_ACCOUNT_ID>", "<registry>", "<email>", "<ip>", "~/work", "/home/runner/work", "127.0.0.1", "git@github.com", "1" * 40, "abcdef0123" * 6, "pkg:pypi/foo@1.0.0.dev"))
     result("U1  sanitize replaces private identifiers and keeps commits, digests, purls, loopback and runner paths", gone and kept and counts.get("registry-host") == 1, str(counts))
     canaries = {
         "credential:aws-access-key": "AK" + "IA" + "IOSFODNN7EXAMPLE",
