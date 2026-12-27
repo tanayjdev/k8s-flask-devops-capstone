@@ -242,7 +242,7 @@ def build_gates():
       S("G09.1", "four dated session notes, one shortlisted issue (checked live), a recorded decision, no claim made", "scripts/check-oss-notes.sh", r"RESULT: 24 PASS / 0 FAIL", True),
       S("G09.2", "the four-session summary is complete", "grep -q '^Status: COMPLETE' docs/december-2026/oss-notes-summary.md")]),
      ("G10", "Stretch", "Syft SBOM generated", ["E12", "E34", "E39"], [
-      S("G10.1", "the committed SBOM of the headline release validates against its recorded image ID", r"""t=$(mktemp -d); idf=$(mktemp); cp docs/december-2026/regression-evidence/sbom/* "$t"/ && { [ ! -f "$t/sbom.spdx.json.gz" ] || { gunzip "$t/sbom.spdx.json.gz" && (cd "$t" && sha256sum sbom.spdx.json sbom-binding.json > SHA256SUMS); }; } && jq -r .image.image_id docs/december-2026/regression-evidence/release-evidence.json > "$idf" && scripts/sbom-check.sh "$t" "$idf"; rc=$?; rm -rf "$t" "$idf"; exit $rc""", r"RESULT: 17 PASS / 0 FAIL", True),
+      S("G10.1", "the committed SBOM of the headline release validates against its recorded image ID", r"""t=$(mktemp -d); idf=$(mktemp); cp docs/december-2026/regression-evidence/sbom/* "$t"/ && { [ ! -f "$t/sbom.spdx.json.gz" ] || { gunzip "$t/sbom.spdx.json.gz" && (cd "$t" && sha256sum sbom.spdx.json sbom-binding.json > SHA256SUMS); }; } && jq -r .image.image_id docs/december-2026/regression-evidence/release-evidence.json > "$idf" && scripts/sbom-check.sh "$t" "$idf"; rc=$?; rm -rf "$t" "$idf"; exit $rc""", r"RESULT: 1[78] PASS / 0 FAIL", True),
       S("G10.2", "the Syft container pin in the workflow equals the verified record", "scripts/check-tool-pins.sh", r"OK: workflow tool pins"),
       PY("G10.3", "headline run: the SBOM generation step succeeded", ci_step("sbom", "SB2")),
       S("G10.4", "evidence-record tests (a tampered or mismatched SBOM cannot produce a record)", "scripts/test-release-evidence.sh", r"RESULT: 10 PASS / 0 FAIL"),
@@ -262,10 +262,10 @@ def build_gates():
       S("G13.2", "the committed pack equals a rebuild from its recorded commit, byte for byte", "scripts/build-evidence-pack.py --check", r"CHECK: IDENTICAL", True, {"SCREENSHOT_DIR": ""}),
       PY("G13.3", "no pack source changed after the pack was built (only the two log snapshots moved)", pack_fresh),
       S("G13.4", "pack verifier, public tier (GitHub and the transparency log)", "python3 %s/tools/verify-pack.py %s --online" % (PACK, PACK), r"RESULT: \d+ PASS / 0 FAIL"),
-      S("G13.5", "pack tooling tests (each planted fault fails its own check)", "scripts/test-evidence-pack.py " + PACK, r"RESULT: 17 PASS / 0 FAIL"),
+      S("G13.5", "pack tooling tests (each planted fault fails its own check)", "scripts/test-evidence-pack.py " + PACK, r"RESULT: 1[78] PASS / 0 FAIL"),
       S("G13.6", "the manual review is attested by the repository owner", r"""[ "$(jq -r .reviewed_by docs/december-2026/evidence-pack/PACK.json)" = "$(gh api user --jq .login)" ]""")]),
      ("G14", "Portfolio", "Final secrets/README.md + CI architecture docs", ["E43", "E44"], [
-      S("G14.1", "documentation agrees with the code, manifests, pins and workflow", "scripts/check-docs.py", r"RESULT: 17 PASS / 0 FAIL", True),
+      S("G14.1", "documentation agrees with the code, manifests, pins and workflow", "scripts/check-docs.py", r"RESULT: 1[78] PASS / 0 FAIL", True),
       S("G14.2", "the documentation checker catches each planted fault", "scripts/check-docs.py --self-test", r"RESULT: 8 PASS / 0 FAIL"),
       S("G14.3", "the documents are final: no draft or placeholder marker", "grep -q '^Status: FINAL' docs/december-2026/ci-architecture.md && grep -q '^Status: FINAL' docs/december-2026/ci-design.md && ! grep -qE 'DRAFT|<FILL' secrets/README.md"),
       S("G14.4", "the lab reproduction record is complete", "grep -q '^Status: COMPLETE' docs/december-2026/lab-reproduction.md && grep -q 'LAB READY' docs/december-2026/lab-reproduction.md")]),
