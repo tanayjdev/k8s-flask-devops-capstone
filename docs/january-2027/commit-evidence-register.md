@@ -4,7 +4,7 @@ Every significant January change is recorded here at merge time. One row per PR.
 
 | Date (UTC) | Branch | PR | Commit SHA (on `main`) | Conventional Commit message | Files changed | Gate | Test IDs | Evidence file paths | Verification result | Merge status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 | `docs/jan-2027-plan` | PR # (filled in the pre-merge register commit) | (filled by the post-merge register update) | `docs: add January 2027 execution plan and scope decision record [skip ci]` | `docs/january-2027/execution-plan.md`, `scope-decision-record.md`, `README.md`, `commit-evidence-register.md`, `baseline/january-baseline.md` | G0 (in progress) | — | `baseline/january-baseline.md` §1 | PASS (self-reviewed; independent review unavailable) | MERGED (squash) |
+| 2026-12-30 | `docs/jan-2027-plan` | PR #60 | (filled by the post-merge register update) | `docs: add January 2027 execution plan and scope decision record [skip ci]` | `docs/january-2027/execution-plan.md`, `scope-decision-record.md`, `README.md`, `commit-evidence-register.md`, `baseline/january-baseline.md` | G0 (in progress) | — | `baseline/january-baseline.md` §1 | PASS (self-reviewed; independent review unavailable) | MERGED (squash) |
 
 ## Rules
 
