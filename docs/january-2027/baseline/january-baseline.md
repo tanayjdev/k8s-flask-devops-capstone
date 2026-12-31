@@ -82,4 +82,4 @@ NOT VERIFIED — captured on Day 2.
 
 ## 9. Gate G0 status
 
-G0 (January baseline) is open until Day 2 completes Sections 2–9. Day 1 repository and Git state were merged in PR #60 (`06ff404abc13bc17b885cce859892433b404ee52`): repository state recorded (done), Git state recorded (done), project structure inspected (done), December evidence preserved (verified: no December file changed in Day 1 PR), cluster access status documented (pending Day 2).
+G0 (January baseline) is open until Day 2 completes Sections 2–9: repository state recorded (done), Git state recorded (done), project structure inspected (done), December evidence preserved (verified: no December file changed in Day 1 PR), cluster access status documented (pending Day 2).
